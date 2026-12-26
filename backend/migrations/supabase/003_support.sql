@@ -1,5 +1,5 @@
 begin;
-set local search_path = saranaku;
+set local search_path = facilink;
 create table dukungan_laporan (
   laporan_id uuid references laporan,
   siswa_id uuid references users,
@@ -10,7 +10,7 @@ create index on dukungan_laporan(siswa_id);
 -- Dukungan berlaku untuk kombinasi kategori dan lokasi yang dipilih.
 create function bersihkan_dukungan() returns trigger language plpgsql as $$
 begin
-  delete from saranaku.dukungan_laporan where laporan_id=new.id;
+  delete from facilink.dukungan_laporan where laporan_id=new.id;
   return new;
 end $$;
 create trigger pindah_lokasi after update of kategori_id,lokasi_id on laporan
@@ -34,7 +34,7 @@ select l.siswa_id,l.id,h.id,'laporan',h.pesan,h.status,h.dibuat,h.dibaca
 from histori h join laporan l on l.id=h.laporan_id
 where h.aktor_id<>l.siswa_id order by h.id;
 
-create function kabari_siswa() returns trigger language plpgsql set search_path=saranaku as $$
+create function kabari_siswa() returns trigger language plpgsql set search_path=facilink as $$
 declare pemilik uuid;
 begin
   select siswa_id into pemilik from laporan where id=new.laporan_id;

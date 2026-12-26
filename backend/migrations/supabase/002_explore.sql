@@ -1,5 +1,5 @@
 begin;
-set local search_path = saranaku;
+set local search_path = facilink;
 create table gedung (
   id integer generated always as identity primary key,
   nama text unique not null,

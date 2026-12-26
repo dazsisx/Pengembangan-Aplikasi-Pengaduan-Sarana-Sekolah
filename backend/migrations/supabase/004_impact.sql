@@ -1,5 +1,5 @@
 begin;
-set local search_path = saranaku;
+set local search_path = facilink;
 create table riwayat_poin (
   siswa_id uuid not null references users,
   laporan_id uuid not null references laporan,
@@ -18,7 +18,7 @@ create table user_achievement (
   siswa_id uuid references users, nama text references achievement,
   dibuat timestamptz not null default now(), primary key(siswa_id,nama)
 );
-create function cek_badge() returns trigger language plpgsql set search_path=saranaku as $$
+create function cek_badge() returns trigger language plpgsql set search_path=facilink as $$
 begin
   perform 1 from users where id=new.siswa_id for no key update;
   with baru as (
@@ -33,7 +33,7 @@ begin
 end $$;
 create trigger badge after insert on riwayat_poin for each row execute function cek_badge();
 
-create function beri_verifikasi() returns trigger language plpgsql set search_path=saranaku as $$
+create function beri_verifikasi() returns trigger language plpgsql set search_path=facilink as $$
 begin
   insert into riwayat_poin(siswa_id,laporan_id,aktivitas)
   values(new.siswa_id,new.id,'verifikasi') on conflict do nothing;

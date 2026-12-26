@@ -16,7 +16,7 @@ export function photos() {
           .upload_stream(
             {
               ...options,
-              folder: 'saranaku',
+              folder: 'facilink',
               allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
             },
             (error, result) =>

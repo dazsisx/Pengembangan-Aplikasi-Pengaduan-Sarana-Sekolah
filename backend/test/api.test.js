@@ -6,7 +6,7 @@ import { createApp } from '../src/app.js';
 import { createUser } from '../src/db.js';
 import { randomUUID } from 'node:crypto';
 
-test('Alur SaranaKu', async (t) => {
+test('Alur Facilink', async (t) => {
   const db = new PGlite();
   t.after(() => db.close());
   for (const f of (await readdir('migrations/supabase')).sort())

@@ -7,9 +7,9 @@ export function support(app, { query, one }) {
       await query(
         `select l.id,l.nomor,l.status,l.dibuat,k.nama as kategori,r.nama as lokasi,
 count(d.siswa_id)::int as dukungan,coalesce(bool_or(d.siswa_id=$1),false) as didukung
-from saranaku.laporan l join saranaku.kategori k on k.id=l.kategori_id
-join saranaku.lokasi r on r.id=l.lokasi_id
-left join saranaku.dukungan_laporan d on d.laporan_id=l.id
+from facilink.laporan l join facilink.kategori k on k.id=l.kategori_id
+join facilink.lokasi r on r.id=l.lokasi_id
+left join facilink.dukungan_laporan d on d.laporan_id=l.id
 where l.siswa_id<>$1 and l.lokasi_id=$2 and l.kategori_id=$3 and l.status not in ('selesai','ditolak')
 group by l.id,k.nama,r.nama order by l.dibuat desc limit 30`,
         [user.id, id(q.lokasi_id), id(q.kategori_id)],
@@ -21,8 +21,8 @@ group by l.id,k.nama,r.nama order by l.dibuat desc limit 30`,
     siswa,
     async ({ params, user }, res) => {
       const row = await one(
-        `insert into saranaku.dukungan_laporan(laporan_id,siswa_id)
- select id,$2 from saranaku.laporan where id=$1 and siswa_id<>$2
+        `insert into facilink.dukungan_laporan(laporan_id,siswa_id)
+ select id,$2 from facilink.laporan where id=$1 and siswa_id<>$2
  and status not in ('selesai','ditolak') for update returning laporan_id`,
         [params.id, user.id],
       );
@@ -37,7 +37,7 @@ group by l.id,k.nama,r.nama order by l.dibuat desc limit 30`,
       res.json(
         found(
           await one(
-            'delete from saranaku.dukungan_laporan where laporan_id=$1 and siswa_id=$2 returning laporan_id',
+            'delete from facilink.dukungan_laporan where laporan_id=$1 and siswa_id=$2 returning laporan_id',
             [params.id, user.id],
           ),
         ),
@@ -47,7 +47,7 @@ group by l.id,k.nama,r.nama order by l.dibuat desc limit 30`,
   app.get('/api/notifikasi', siswa, async ({ user }, res) => {
     res.json(
       await query(
-        'select * from saranaku.notifikasi where siswa_id=$1 and not dibaca order by id desc limit 50',
+        'select * from facilink.notifikasi where siswa_id=$1 and not dibaca order by id desc limit 50',
         [user.id],
       ),
     );
@@ -57,9 +57,9 @@ group by l.id,k.nama,r.nama order by l.dibuat desc limit 30`,
       found(
         await one(
           `with marked as (
- update saranaku.notifikasi set dibaca=true where id=$1 and siswa_id=$2 returning id,histori_id
+ update facilink.notifikasi set dibaca=true where id=$1 and siswa_id=$2 returning id,histori_id
  ), sync_history as (
- update saranaku.histori set dibaca=true where id in (select histori_id from marked)
+ update facilink.histori set dibaca=true where id in (select histori_id from marked)
  ) select id from marked`,
           [id(params.id), user.id],
         ),

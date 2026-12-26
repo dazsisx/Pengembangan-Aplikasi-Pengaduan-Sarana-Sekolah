@@ -1,8 +1,8 @@
 -- Jalankan sekali lewat Supabase SQL Editor. Jangan expose schema ini ke Data API.
 begin;
-create schema saranaku;
-revoke all on schema saranaku from public;
-set local search_path = saranaku;
+create schema facilink;
+revoke all on schema facilink from public;
+set local search_path = facilink;
 
 create table users (
   id uuid primary key default gen_random_uuid(),
@@ -54,7 +54,7 @@ create table histori (
 create index on histori(laporan_id,id);
 create function catat_laporan() returns trigger language plpgsql as $$
 begin
-  insert into saranaku.histori(laporan_id,aktor_id,status,pesan,dibaca)
+  insert into facilink.histori(laporan_id,aktor_id,status,pesan,dibaca)
   values(new.id,new.siswa_id,new.status,'Laporan dikirim',true);
   return new;
 end $$;

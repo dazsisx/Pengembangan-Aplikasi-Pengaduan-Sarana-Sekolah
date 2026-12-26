@@ -35,7 +35,7 @@ export async function createUser(
     );
   }
   const [user] = await query(
-    'insert into saranaku.users(login,nama,kelas,password_hash,role) values($1,$2,$3,$4,$5) returning id,login,nama,kelas,role',
+    'insert into facilink.users(login,nama,kelas,password_hash,role) values($1,$2,$3,$4,$5) returning id,login,nama,kelas,role',
     [
       login.trim().toLowerCase(),
       nama,

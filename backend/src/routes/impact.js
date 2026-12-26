@@ -13,15 +13,15 @@ export function impact(app, { query, one }) {
       `select count(*)::int as laporan,
  count(*) filter(where status='selesai')::int as selesai,
  count(*) filter(where status='diproses')::int as diproses,
- (select coalesce(sum(poin),0)::int from saranaku.riwayat_poin where siswa_id=$1) as poin
- from saranaku.laporan where siswa_id=$1`,
+ (select coalesce(sum(poin),0)::int from facilink.riwayat_poin where siswa_id=$1) as poin
+ from facilink.laporan where siswa_id=$1`,
       [user.id],
     );
     data.level = levels.find(([min]) => data.poin >= min)[1];
     data.badge = await query(
       `select a.*,u.dibuat as diperoleh,
- (select count(*)::int from saranaku.riwayat_poin p where p.siswa_id=$1 and p.aktivitas=a.aktivitas) as progres
- from saranaku.achievement a left join saranaku.user_achievement u on u.nama=a.nama and u.siswa_id=$1 order by a.nama`,
+ (select count(*)::int from facilink.riwayat_poin p where p.siswa_id=$1 and p.aktivitas=a.aktivitas) as progres
+ from facilink.achievement a left join facilink.user_achievement u on u.nama=a.nama and u.siswa_id=$1 order by a.nama`,
       [user.id],
     );
     res.json(data);
@@ -29,7 +29,7 @@ export function impact(app, { query, one }) {
   app.get('/api/impact/poin', siswa, async (req, res) => {
     res.json(
       await query(
-        'select * from saranaku.riwayat_poin where siswa_id=$1 order by dibuat desc,laporan_id,aktivitas limit 30 offset $2',
+        'select * from facilink.riwayat_poin where siswa_id=$1 order by dibuat desc,laporan_id,aktivitas limit 30 offset $2',
         [req.user.id, (id(req.query.page ?? 1) - 1) * 30],
       ),
     );

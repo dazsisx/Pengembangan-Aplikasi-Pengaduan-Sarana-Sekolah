@@ -1,10 +1,10 @@
-# API SaranaKu
+# API Facilink
 
 Gunakan Node 24 dari folder backend. Server mengakses PostgreSQL Supabase melalui postgres.js. Login memakai bcrypt dan JWT milik aplikasi. PGlite hanya dipakai untuk tes.
 
 ## Konfigurasi
 
-1. Di SQL Editor Supabase jalankan file migrations/supabase/001_saranaku.sql sampai 005_compare.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Bila 001 sudah diterapkan, mulai dari 002. Schema saranaku harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
+1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 005_compare.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Bila 001 sudah diterapkan, mulai dari 002. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
 2. Jalankan npm install. Repo lama melacak node_modules, jadi periksa perubahan Git sebelum commit.
 3. Salin .env.example ke .env.local (PowerShell di Windows menggunakan perintah di bawah). Jangan isi .env yang sudah dilacak Git. Semua rahasia hanya untuk backend.
 4. Isi DATABASE_URL dari Supabase Connect, misalnya Session pooler port 5432. Encode karakter khusus password dalam URI. Gunakan TLS dengan sertifikat tepercaya. Jika diperlukan, pasang CA Supabase melalui NODE_EXTRA_CA_CERTS sebelum menjalankan Node.

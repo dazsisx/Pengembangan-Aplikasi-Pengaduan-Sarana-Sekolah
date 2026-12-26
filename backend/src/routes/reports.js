@@ -22,7 +22,7 @@ export function reports(app, { query, one, images }) {
 
     const row = await withPhotos(images, req.files || [], (photos) =>
       one(
-        `insert into saranaku.laporan(judul,deskripsi,kategori_id,lokasi_id,siswa_id,foto)
+        `insert into facilink.laporan(judul,deskripsi,kategori_id,lokasi_id,siswa_id,foto)
         values($1,$2,$3,$4,$5,array(select jsonb_array_elements_text($6::jsonb))) returning id,nomor,status`,
         [...data, req.user.id, photos],
       ),
@@ -31,10 +31,10 @@ export function reports(app, { query, one, images }) {
   });
 
   const owner = (req) => (req.user.role === 'siswa' ? req.user.id : null);
-  const base = `select (select count(*)::int from saranaku.dukungan_laporan d where d.laporan_id=l.id) as dukungan,l.minta_bukti,l.id,l.nomor,l.judul,l.status,l.dibuat,l.siswa_id,l.kategori_id,l.lokasi_id,
+  const base = `select (select count(*)::int from facilink.dukungan_laporan d where d.laporan_id=l.id) as dukungan,l.minta_bukti,l.id,l.nomor,l.judul,l.status,l.dibuat,l.siswa_id,l.kategori_id,l.lokasi_id,
     u.nama as siswa,u.login as nis,k.nama as kategori,r.nama as lokasi
-    from saranaku.laporan l join saranaku.users u on u.id=l.siswa_id
-    join saranaku.kategori k on k.id=l.kategori_id join saranaku.lokasi r on r.id=l.lokasi_id`;
+    from facilink.laporan l join facilink.users u on u.id=l.siswa_id
+    join facilink.kategori k on k.id=l.kategori_id join facilink.lokasi r on r.id=l.lokasi_id`;
   app.get('/api/laporan', async (req, res) => {
     const q = req.query;
     const params = [owner(req)];
@@ -83,7 +83,7 @@ export function reports(app, { query, one, images }) {
     report.foto = report.foto.map(images.url);
     report.histori = await query(
       `select h.id,h.status,h.pesan,h.dibuat,h.dibaca,h.foto,v.rating,v.komentar,v.beres,u.nama,u.role
-      from saranaku.histori h join saranaku.users u on u.id=h.aktor_id left join saranaku.ulasan_perbaikan v on v.penyelesaian_id=h.id where h.laporan_id=$1 order by h.id`,
+      from facilink.histori h join facilink.users u on u.id=h.aktor_id left join facilink.ulasan_perbaikan v on v.penyelesaian_id=h.id where h.laporan_id=$1 order by h.id`,
       [report.id],
     );
     for (const event of report.histori) event.foto = event.foto.map(images.url);
@@ -96,7 +96,7 @@ export function reports(app, { query, one, images }) {
     res.json(
       found(
         await one(
-          `update saranaku.laporan set judul=$1,deskripsi=$2,kategori_id=$3,lokasi_id=$4
+          `update facilink.laporan set judul=$1,deskripsi=$2,kategori_id=$3,lokasi_id=$4
       where id=$5 and siswa_id=$6 and status='menunggu' returning id,nomor,status`,
           [...fields(req.body), req.params.id, req.user.id],
         ),
@@ -116,8 +116,8 @@ export function reports(app, { query, one, images }) {
     const row = await withPhotos(images, files, async (photos) => {
       const event = await one(
         `with changed as (
-  update saranaku.laporan set status=$1::saranaku.tahap,minta_bukti=case when $1::saranaku.tahap='diproses' then minta_bukti else false end where id=$2 and status=$3 returning id,status
-) insert into saranaku.histori(laporan_id,aktor_id,status,pesan,foto)
+  update facilink.laporan set status=$1::facilink.tahap,minta_bukti=case when $1::facilink.tahap='diproses' then minta_bukti else false end where id=$2 and status=$3 returning id,status
+) insert into facilink.histori(laporan_id,aktor_id,status,pesan,foto)
 select id,$4,status,$5,array(select jsonb_array_elements_text($6::jsonb)) from changed
 returning id,laporan_id,status,pesan,dibuat`,
         [
@@ -139,7 +139,7 @@ returning id,laporan_id,status,pesan,dibuat`,
       .status(201)
       .json(
         await one(
-          'insert into saranaku.histori(laporan_id,aktor_id,pesan) values($1,$2,$3) returning *',
+          'insert into facilink.histori(laporan_id,aktor_id,pesan) values($1,$2,$3) returning *',
           [req.params.id, req.user.id, text(req.body.pesan, 2000)],
         ),
       );
