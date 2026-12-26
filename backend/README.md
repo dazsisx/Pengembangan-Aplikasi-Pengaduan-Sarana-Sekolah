@@ -1,0 +1,84 @@
+# API SaranaKu
+
+Gunakan Node 24 dari folder backend. Server mengakses PostgreSQL Supabase melalui postgres.js. Login memakai bcrypt dan JWT milik aplikasi. PGlite hanya dipakai untuk tes.
+
+## Konfigurasi
+
+1. Di SQL Editor Supabase jalankan file migrations/supabase/001_saranaku.sql sampai 005_compare.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Bila 001 sudah diterapkan, mulai dari 002. Schema saranaku harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
+2. Jalankan npm install. Repo lama melacak node_modules, jadi periksa perubahan Git sebelum commit.
+3. Salin .env.example ke .env.local (PowerShell di Windows menggunakan perintah di bawah). Jangan isi .env yang sudah dilacak Git. Semua rahasia hanya untuk backend.
+4. Isi DATABASE_URL dari Supabase Connect, misalnya Session pooler port 5432. Encode karakter khusus password dalam URI. Gunakan TLS dengan sertifikat tepercaya. Jika diperlukan, pasang CA Supabase melalui NODE_EXTRA_CA_CERTS sebelum menjalankan Node.
+5. Isi JWT_SECRET dengan hasil acak dari perintah Node di bawah. Isi tiga CLOUDINARY_* dari dashboard Cloudinary. WEB_ORIGIN harus sesuai asal web admin.
+6. Tentukan ADMIN_EMAIL dan ADMIN_PASSWORD (10 karakter minimum, maksimal 72 byte), jalankan npm run admin sekali, lalu hapus dua nilai tersebut dari .env.local. Jalankan npm run dev. Untuk produksi gunakan npm start dengan env server.
+
+~~~powershell
+Copy-Item .env.example .env.local
+node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+~~~
+
+## Alur HTTP
+
+Semua rute memakai awalan /api. Gunakan JSON dan Authorization: Bearer <token> kecuali saat login. Token berlaku 8 jam.
+
+| Metode dan rute | Pengguna | Data atau fungsi |
+|---|---|---|
+| POST /login | Semua | login (email admin atau NIS/NIM) dan password |
+| GET /me | Keduanya | Profil |
+| POST /siswa | Admin | login, nama, kelas, password |
+| GET /kategori dan GET /lokasi | Keduanya | Daftar pilihan |
+| POST /kategori dan POST /lokasi | Admin | nama, khusus lokasi boleh tambah kode_objek unik untuk Blender |
+| POST /laporan | Siswa | judul, deskripsi, kategori_id, lokasi_id. Untuk foto pakai multipart/form-data dengan field foto berulang, maksimal 3 JPEG/PNG/WebP masing-masing 5 MiB |
+| GET /laporan | Keduanya | Admin melihat semua, siswa hanya miliknya. 30 per halaman |
+| GET /laporan/:id | Keduanya | Detail, histori, tautan foto Cloudinary bertanda tangan. Jaga tautan ini tetap privat karena bisa digunakan ulang |
+| PUT /laporan/:id | Pemilik | Ganti empat field teks dan ID saat menunggu. Foto tetap |
+| PATCH /laporan/:id/status | Admin | status dan pesan wajib. Untuk selesai sertakan foto (multipart/form-data) |
+| POST /laporan/:id/umpan-balik | Admin | pesan tanpa perubahan status |
+| GET /notifikasi | Siswa | Maksimal 50 pembaruan belum dibaca |
+| PATCH /notifikasi/:id | Pemilik | Tandai dibaca |
+
+Buat lokasi dan akun siswa lewat admin sebelum mencoba pengiriman pertama. Ambil ID dari daftar kategori dan lokasi. Contoh permintaan siswa tanpa foto jika kedua ID tersedia:
+
+~~~json
+{"judul":"Kipas macet","deskripsi":"Baling-baling tidak berputar","kategori_id":1,"lokasi_id":1}
+~~~
+
+Gunakan UUID id dari respons sebagai :id laporan. Nomor urut nomor untuk tampilan. Status menunggu → diverifikasi → diproses → selesai, atau menunggu → ditolak. Contoh pembaruan admin:
+
+~~~json
+{"status":"diverifikasi","pesan":"Kerusakan sudah diperiksa petugas."}
+~~~
+
+Filter GET /api/laporan?bulan=2026-12&kategori_id=1&page=1 memakai WIB. Gunakan tanggal=2026-12-25 sebagai pengganti bulan. Filter lainnya meliputi siswa (sebagian nama), nis, lokasi_id dan status.
+
+Jalankan npm test tanpa kredensial. Tes memakai database sementara dan simulasi Cloudinary. Sebelum publikasi uji koneksi asli, gunakan HTTPS dan batasi laju login serta unggahan di gateway.
+
+## Migrasi lanjutan dan rute fitur
+
+Cadangkan data sebelum migrasi. Jalankan skrip lengkap termasuk BEGIN dan COMMIT.
+Pertahankan 001. Hentikan API versi lama selama migrasi.
+
+1. **002_explore.sql** menambahkan gedung, lantai, pemetaan kelas dan ringkasan laporan aktif. Lokasi lama tetap tersedia.
+2. **003_support.sql** menambahkan dukungan dan kotak masuk per siswa. Notifikasi lama disalin dari histori. Pakai ID notifikasi yang baru saat menandai dibaca.
+3. **004_impact.sql** memberikan poin verifikasi untuk laporan lama berstatus diverifikasi, diproses atau selesai. Badge yang memenuhi syarat langsung diterbitkan.
+4. **005_compare.sql** menyimpan foto pada histori, menambahkan permintaan bukti dan ulasan. Foto hasil lama yang belum tersedia akan tampil sebagai array kosong.
+
+### Explore
+- GET /api/gedung, /api/lantai, /api/lokasi untuk pengguna yang login. Admin POST ke rute yang sama. Gedung dan lantai memerlukan nama serta kode_objek sesuai Blender. Lantai juga memerlukan gedung_id. Lokasi boleh menyertakan lantai_id dan kode_objek. Gunakan nama lokasi unik, misalnya Gedung A - 101.
+- Admin PUT /api/lokasi/:id/peta dengan kode_objek dan lantai_id (null untuk luar gedung). PUT /api/ruang-kelas dengan kelas dan lokasi_id untuk pintasan sesuai kelas akun.
+- GET /api/peta?gedung_id=1&lantai_id=1&cari=101 menerima filter opsional. Tiap ruangan memuat kelas_saya dan jumlah laporan per status aktif. Prioritas indikator diproses, diverifikasi, menunggu, lalu netral. Data ini untuk integrasi model, tanpa file 3D.
+
+### Support
+- Siswa GET /api/laporan/serupa?lokasi_id=1&kategori_id=1 sebelum mengirim. Maksimum 30 laporan aktif siswa lain. Kecocokan berdasarkan kategori dan lokasi saja. Tanpa judul, nama, pesan dan foto.
+- POST /api/laporan/:id/dukungan untuk mendukung, DELETE untuk membatalkan. Satu kali per siswa per laporan aktif. Dukungan dihapus bila lokasi atau kategori diubah. Detail privat tetap hanya untuk pemilik dan admin.
+- GET /api/notifikasi memuat jenis laporan, dukungan dan badge. Notifikasi dukungan hanya memuat perubahan status. Semua notifikasi diakses dalam aplikasi, tanpa push.
+
+### Impact
+- GET /api/impact untuk poin, level, statistik dan progres lima badge siswa sendiri. GET /api/impact/poin?page=1 untuk riwayat.
+- Verifikasi +10, bukti tambahan atas permintaan admin +5, ulasan +5, konfirmasi berhasil +5. Tiap aktivitas hanya dihitung sekali per laporan, termasuk setelah pemeriksaan ulang.
+- Observer mulai 0, Contributor 50, Guardian 150, Changemaker 300, Sarana Hero 500.
+
+### Compare
+- Admin POST /api/laporan/:id/minta-bukti dengan pesan pada tahap diverifikasi atau diproses. Pemilik POST /api/laporan/:id/bukti dengan multipart foto untuk menjawab.
+- Admin PATCH /api/laporan/:id/status dengan multipart status=selesai, pesan dan 1–3 foto hasil (maksimal 5 MiB per file). Format foto sama dengan laporan awal.
+- GET /api/laporan/:id memuat foto awal pada foto, hasil terakhir pada sesudah dan seluruh siklus pada histori. Gunakan id entri histori selesai terbaru sebagai penyelesaian_id.
+- Siswa pemilik POST /api/laporan/:id/ulasan, contoh JSON {"penyelesaian_id":12,"rating":4,"komentar":"Sudah menyala","beres":true}. Rating 1–5 dan komentar wajib. Jika beres bernilai false, status kembali diproses dan komentar tercatat untuk admin. Hanya satu ulasan per siklus.
