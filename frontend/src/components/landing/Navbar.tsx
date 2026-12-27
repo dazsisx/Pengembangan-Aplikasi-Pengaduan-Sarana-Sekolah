@@ -1,6 +1,6 @@
 "use client";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Brand } from "@/components/ui/Brand";
 import { Popup } from "@/components/ui/Popup";
 const links = [
@@ -12,12 +12,15 @@ const links = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [compact, setCompact] = useState(false);
   const [active, setActive] = useState("beranda");
   useEffect(() => {
     const sections = [...links.map(([id]) => id), "unduh"].map(
       (id) => document.getElementById(id)!,
     );
     function update() {
+      setCompact(window.scrollY > 40);
       const current = sections
         .filter(
           (section) =>
@@ -33,8 +36,15 @@ export function Navbar() {
   const admin = process.env.NEXT_PUBLIC_ADMIN_URL;
   return (
     <header
+      className={compact ? "compact" : ""}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") setOpen(false);
+        if (open && e.key === "Escape") {
+          setOpen(false);
+          toggle.current?.focus();
+        }
       }}
     >
       <div
@@ -46,6 +56,16 @@ export function Navbar() {
         <a href="#beranda" aria-label="Facilink, beranda">
           <Brand />
         </a>
+        <button
+          ref={toggle}
+          className="toggle"
+          aria-controls="menu"
+          aria-expanded={open}
+          aria-label={open ? "Tutup menu" : "Buka menu"}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
         <nav
           id="menu"
           aria-label="Navigasi utama"
@@ -73,15 +93,6 @@ export function Navbar() {
             </p>
           </Popup>
         )}
-        <button
-          className="toggle"
-          aria-controls="menu"
-          aria-expanded={open}
-          aria-label={open ? "Tutup menu" : "Buka menu"}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
       </div>
     </header>
   );

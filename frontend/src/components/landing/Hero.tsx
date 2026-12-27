@@ -1,20 +1,23 @@
 import Image from "next/image";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight, Fan, Droplets } from "lucide-react";
+
 export function Hero() {
   return (
     <section id="beranda">
       <div className="wrap hero">
         <div className="intro">
-          <div className="eyebrow">Layanan pengaduan fasilitas</div>
           <h1>
-            Fasilitas rusak?<em>Yuk, laporkan.</em>
+            Ada yang rusak <em>di sekolahmu?</em>
           </h1>
           <p>
-            Laporkan kerusakan fasilitas sekolah atau kampus lewat aplikasi
-            Facilink dan pantau perbaikannya sampai selesai.
+            Pilih lokasi, jelaskan kerusakannya, lalu kirim laporan lewat HP.
+            Kamu bisa menambahkan foto dan memantau perbaikannya di Facilink.
           </p>
           <div className="actions">
-            <a className="primary" href="#unduh">
+            <a
+              className="primary"
+              href={process.env.NEXT_PUBLIC_DOWNLOAD_URL?.trim() || "#unduh"}
+            >
               Unduh aplikasi <ArrowDown />
             </a>
             <a href="#cara-kerja">
@@ -22,15 +25,31 @@ export function Hero() {
             </a>
           </div>
         </div>
-        <Image
-          className="school"
-          src="/sekolah.webp"
-          alt="Miniatur sekolah dengan siswa di halaman dan bendera Merah Putih"
-          width={1254}
-          height={806}
-          preload
-          unoptimized
-        />
+        <div className="campus">
+          <Image
+            className="school"
+            src="/sekolah.webp"
+            alt="Miniatur sekolah dengan siswa di halaman dan bendera Merah Putih"
+            width={1254}
+            height={806}
+            sizes="(max-width: 760px) 100vw, (max-width: 1520px) 54vw, 820px"
+            preload
+          />
+          <ul aria-label="Contoh laporan siswa">
+            <li>
+              <Fan aria-hidden />
+              <div>
+                Kipas kelas rusak<small>Diproses</small>
+              </div>
+            </li>
+            <li>
+              <Droplets aria-hidden />
+              <div>
+                Keran bocor<small>Menunggu verifikasi</small>
+              </div>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
   );
