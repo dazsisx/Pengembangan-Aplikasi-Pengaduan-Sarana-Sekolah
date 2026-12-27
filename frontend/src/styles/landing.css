@@ -6,10 +6,8 @@
 nav,
 .actions,
 .filters,
-footer .wrap,
 .schoolName,
 .hint,
-.instruction,
 .demo,
 .ticker,
 .ticker div {
@@ -17,8 +15,7 @@ footer .wrap,
   align-items: center;
   gap: 28px;
 }
-.bar,
-footer .wrap {
+.bar {
   justify-content: space-between;
   padding-block: 18px;
 }
@@ -227,30 +224,10 @@ article h3 {
   gap: 16px;
   margin-top: 36px;
 }
-.steps button {
-  padding: 22px 5px;
-  font: 750 clamp(18px, 2vw, 30px) var(--title);
-  background: transparent;
-}
 .steps button[aria-pressed="true"],
 .filters button[aria-pressed="true"] {
   background: var(--ink);
   color: white;
-}
-.instruction {
-  margin-top: 22px;
-  min-height: 130px;
-}
-.instruction b {
-  font: 800 72px var(--title);
-  letter-spacing: -0.06em;
-  background: var(--sun);
-  padding: 0 18px;
-  transform: rotate(-4deg);
-}
-.instruction p {
-  font-size: clamp(18px, 2vw, 27px);
-  max-width: 46ch;
 }
 .qr {
   position: relative;
@@ -295,10 +272,6 @@ details[open] svg {
 }
 details p {
   padding-bottom: 24px;
-}
-footer .wrap {
-  padding-block: 52px;
-  flex-wrap: wrap;
 }
 @keyframes pulse {
   0%,
@@ -440,21 +413,6 @@ footer .wrap {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
-  .steps button {
-    padding: 14px 4px;
-  }
-  .instruction {
-    gap: 16px;
-    align-items: flex-start;
-    min-height: 180px;
-  }
-  .instruction b {
-    font-size: 38px;
-    padding: 4px 10px;
-  }
-  .instruction p {
-    font-size: 16px;
-  }
   .cards {
     grid-template-columns: 1fr;
   }
@@ -463,10 +421,6 @@ footer .wrap {
   }
   .faq h2 {
     margin-bottom: 24px;
-  }
-  footer .wrap {
-    align-items: flex-start;
-    flex-direction: column;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -770,5 +724,134 @@ footer .wrap {
   .filters button {
     padding-inline: 13px;
     min-height: 44px;
+  }
+}
+#cara {
+  width: min(90%, 800px);
+  padding: 42px 0 47px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.guideTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.guideTitle h2 {
+  font-size: 25px;
+  letter-spacing: 0;
+  line-height: 30px;
+}
+.guideTitle p {
+  font-size: 12px;
+}
+.steps {
+  margin: 15px 0;
+  gap: 7px;
+}
+.steps button {
+  justify-content: flex-start;
+  padding: 0 6px;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  position: relative;
+  isolation: isolate;
+}
+.steps button[aria-pressed] {
+  background: transparent;
+}
+.steps button::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  border: 1px solid var(--ink);
+  border-radius: 24px;
+  z-index: -1;
+}
+.steps button[aria-pressed="true"]::before {
+  background: var(--ink);
+}
+.steps span {
+  background: var(--sun);
+  color: var(--ink);
+  width: 27px;
+  line-height: 27px;
+  border-radius: 50%;
+}
+#instruction {
+  padding: 12px 17px;
+  background: white;
+  border: 1px solid #c5cfe0;
+  border-radius: 10px;
+}
+footer .wrap {
+  width: min(84%, 1200px);
+  padding: 48px 0 26px;
+  font-size: 13px;
+  color: white;
+}
+.footerColumns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+}
+.footerColumns h3 {
+  font-size: 16px;
+  letter-spacing: 0;
+  margin: 2px 0 10px;
+}
+.footerColumns a,
+.footerMenu > button {
+  text-decoration: none;
+  font-weight: 500;
+}
+.footerColumns a:hover,
+.footerMenu > button:hover {
+  text-decoration: underline;
+}
+.footerColumns .footerBrand {
+  color: var(--sun);
+  font: 800 24px var(--title);
+  margin: -6px 0 6px;
+}
+.footerMenu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.footerMenu > a,
+.footerMenu > button {
+  margin-block: -3px;
+}
+.footerMenu h2 {
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+.safety {
+  background: var(--sun);
+  color: var(--ink);
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin: 26px 0;
+}
+footer small {
+  display: block;
+  border-top: 1px solid #405476;
+  padding-top: 16px;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .footerColumns {
+    grid-template-columns: 1fr;
+  }
+  .footerMenu > a,
+  .footerMenu > button {
+    margin: 0;
+  }
+  footer .wrap {
+    width: 90%;
   }
 }
