@@ -1,8 +1,6 @@
-import { Popup } from "../ui/Popup";
 import { school } from "./examples";
 
 export function Footer() {
-  const portal = process.env.NEXT_PUBLIC_ADMIN_URL;
   return (
     <footer>
       <div className="wrap">
@@ -20,11 +18,7 @@ export function Footer() {
             <h3>Menu</h3>
             <a href="#cara">Cara lapor</a>
             <a href="#pantau">Pantau laporan</a>
-            {portal ? (
-              <a href={portal}>Masuk</a>
-            ) : (
-              <Popup label="Masuk">Portal sekolah belum tersedia.</Popup>
-            )}
+            <a href="/login">Masuk</a>
           </div>
           <div>
             <h3>Kontak</h3>

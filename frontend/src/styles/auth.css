@@ -1,0 +1,212 @@
+.auth {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  min-height: 100svh;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.authIntro,
+.authPanel,
+.authCard,
+.authCard label {
+  display: flex;
+  flex-direction: column;
+}
+.authIntro {
+  background: var(--sun);
+  padding: 40px clamp(24px, 4vw, 56px) 0;
+  justify-content: space-between;
+  gap: 32px;
+  overflow: hidden;
+}
+.auth[data-role="admin"] .authIntro {
+  background: var(--ink);
+  color: white;
+}
+.authBrand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 24px;
+}
+.authBrand svg {
+  transform-origin: 50% 10%;
+  animation: ayun 0.9s ease-in-out 6 alternate;
+}
+.auth h1 {
+  font-size: clamp(34px, 4.2vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.authIntro p {
+  margin-top: 16px;
+  max-width: 440px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.authSchool {
+  width: 100%;
+  max-width: 640px;
+  align-self: center;
+}
+.auth[data-role="admin"] :is(.authSchool, .authBrand svg, h1 span) {
+  color: var(--sun);
+}
+.auth[data-role="admin"] .authIntro p {
+  color: #d5ddee;
+}
+.authPanel {
+  padding: 40px 24px;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.authPanel a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.authPanel a:hover {
+  text-decoration: underline;
+}
+.authCard {
+  width: 100%;
+  max-width: 400px;
+  padding: clamp(24px, 3vw, 36px);
+  background: white;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 8px 8px var(--sun);
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+.authCard,
+.authIntro > div:nth-child(2) {
+  animation: naik 0.7s ease-out;
+}
+.auth h2 {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+.authCard p,
+.authCard small {
+  color: #4a5670;
+}
+.authCard p,
+.passwordRow {
+  margin-top: 6px;
+}
+.authCard small {
+  font-size: 14px;
+}
+.authCard label {
+  gap: 6px;
+  font-weight: 600;
+}
+.authCard input,
+.passwordRow button {
+  min-width: 0;
+  min-height: 50px;
+  border: 1px solid #76819a;
+  border-radius: 10px;
+  padding: 0 14px;
+  font-weight: 400;
+}
+.authCard input:focus {
+  outline: 3px solid var(--sun);
+  outline-offset: 1px;
+}
+.passwordRow {
+  display: flex;
+  gap: 8px;
+}
+.passwordRow input {
+  flex: 1;
+}
+.passwordRow button {
+  min-width: 92px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 6px;
+}
+.authCard button[type="submit"] {
+  min-height: 52px;
+  background: var(--sun);
+  border: 2px solid;
+  border-radius: 10px;
+}
+.authCard button:hover {
+  filter: brightness(0.95);
+}
+.authCard [role="alert"] {
+  background: #fbe0dd;
+  color: #8c1c14;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+@keyframes naik {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+@keyframes awan {
+  from {
+    transform: translateX(-18px);
+  }
+  to {
+    transform: translateX(22px);
+  }
+}
+@keyframes lampu {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ayun {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+@keyframes kibar {
+  from {
+    transform: skewY(-5deg);
+  }
+  to {
+    transform: skewY(5deg);
+  }
+}
+@media (max-width: 820px) {
+  .auth {
+    display: flex;
+    flex-direction: column;
+  }
+  .authIntro {
+    padding-top: 20px;
+    gap: 16px;
+  }
+  .authSchool {
+    width: 200px;
+  }
+  .authIntro p {
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .authPanel {
+    padding: 24px 20px;
+  }
+  .authCard {
+    gap: 14px;
+  }
+}
