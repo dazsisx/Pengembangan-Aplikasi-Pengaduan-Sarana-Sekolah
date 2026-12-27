@@ -1,5 +1,10 @@
-import { LoginPage } from "@/components/auth/LoginPage";
-export const metadata = { title: "Masuk admin | FaciLink" };
+import { Suspense } from "react";
+import AdminPage from "@/components/admin/AdminPage";
+export const metadata = { title: "Admin | FaciLink" };
 export default function Page() {
-  return <LoginPage role="admin" />;
+  return (
+    <Suspense fallback={<p>Memeriksa sesi…</p>}>
+      <AdminPage />
+    </Suspense>
+  );
 }
