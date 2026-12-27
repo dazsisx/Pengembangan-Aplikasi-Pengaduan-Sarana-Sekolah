@@ -3,12 +3,16 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { createApp } from '../src/app.js';
-import { createUser } from '../src/db.js';
+import { createClient } from '@supabase/supabase-js';
+import { rpcQuery, createUser } from '../src/db.js';
 import { randomUUID } from 'node:crypto';
 
 test('Alur Facilink', async (t) => {
   const db = new PGlite();
   t.after(() => db.close());
+  await db.exec(
+    'create role anon; create role authenticated; create role service_role;',
+  );
   for (const f of (await readdir('migrations/supabase')).sort())
     if (f.endsWith('.sql'))
       await db.exec(await readFile('migrations/supabase/' + f, 'utf8'));
@@ -18,7 +22,42 @@ test('Alur Facilink', async (t) => {
     form.set('foto', new Blob([Buffer.from('ffd8ff', 'hex')]), 'uji.jpg');
     return form;
   }
-  const query = async (sql, args) => (await db.query(sql, args)).rows;
+  for (const role of ['anon', 'authenticated']) {
+    await db.exec('set role ' + role);
+    await assert.rejects(
+      db.query("select * from public.facilink_api('health','[]')"),
+      { code: '42501' },
+    );
+    await db.exec('reset role');
+  }
+  await db.exec('set role service_role');
+  const client = createClient(
+    'https://example.invalid',
+    'sb_secret_' + randomUUID(),
+    {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: async (url, opts) => {
+          assert.equal(new URL(url).pathname, '/rest/v1/rpc/facilink_api');
+          const { operation, params } = JSON.parse(opts.body);
+          try {
+            const { rows } = await db.query(
+              'select * from public.facilink_api($1,$2::jsonb)',
+              [operation, JSON.stringify(params)],
+            );
+            return Response.json(rows.map((row) => row.facilink_api));
+          } catch (err) {
+            return Response.json(
+              { code: err.code, message: err.message },
+              { status: 400 },
+            );
+          }
+        },
+      },
+    },
+  );
+  const query = rpcQuery(client);
+  assert.deepEqual(await query('health'), [{ ready: 1 }]);
   const removed = [];
   const images = {
     upload: async () => randomUUID(),

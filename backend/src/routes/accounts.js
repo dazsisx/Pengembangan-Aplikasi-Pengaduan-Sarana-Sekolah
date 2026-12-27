@@ -5,9 +5,7 @@ import { createUser } from '../db.js';
 import { admin, text, fail } from '../middleware/checks.js';
 export function accounts(app, { query, one, secret }) {
   app.post('/api/login', async (req, res) => {
-    const user = await one('select * from facilink.users where login=$1', [
-      text(req.body.login).toLowerCase(),
-    ]);
+    const user = await one('login', [text(req.body.login).toLowerCase()]);
     const password = req.body.password;
     if (
       !user ||
@@ -29,10 +27,7 @@ export function accounts(app, { query, one, secret }) {
     } catch {
       fail(401, 'Silakan login kembali');
     }
-    req.user = await one(
-      'select id,login,nama,kelas,role from facilink.users where id=$1',
-      [sub],
-    );
+    req.user = await one('profile', [sub]);
     if (!req.user) fail(401, 'Akun tidak tersedia');
     next();
   });

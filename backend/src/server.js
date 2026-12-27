@@ -7,7 +7,7 @@ if (Buffer.byteLength(secret) < 32)
   throw new Error('JWT_SECRET minimal 32 byte');
 const images = photos();
 const db = connect();
-await db.query('select 1 from facilink.ulasan_perbaikan limit 1');
+await db.query('health');
 const app = createApp(db.query, images, secret);
 const port = Number(process.env.PORT || 4000);
 app.listen(port, () => console.log('API Facilink aktif di port', port));

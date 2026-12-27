@@ -15,6 +15,4 @@ try {
 } catch (error) {
   console.error('Gagal membuat admin', error.code || error.message);
   process.exitCode = 1;
-} finally {
-  await db.close();
 }

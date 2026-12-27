@@ -1,18 +1,18 @@
 # API Facilink
 
-Gunakan Node 24 dari folder backend. Server mengakses PostgreSQL Supabase melalui postgres.js. Login memakai bcrypt dan JWT milik aplikasi. PGlite hanya dipakai untuk tes.
+Gunakan Node 24 dari folder backend. Server mengakses PostgreSQL Supabase melalui Supabase SDK dan RPC HTTPS. Login memakai bcrypt dan JWT milik aplikasi. PGlite hanya dipakai untuk tes.
 
 ## Konfigurasi
 
-1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 005_compare.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Bila 001 sudah diterapkan, mulai dari 002. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
+1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 006_supabase_api.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 005, cukup jalankan 006. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
 2. Jalankan npm install. Repo lama melacak node_modules, jadi periksa perubahan Git sebelum commit.
-3. Salin .env.example ke .env.local (PowerShell di Windows menggunakan perintah di bawah). Jangan isi .env yang sudah dilacak Git. Semua rahasia hanya untuk backend.
-4. Isi DATABASE_URL dari Supabase Connect, misalnya Session pooler port 5432. Encode karakter khusus password dalam URI. Gunakan TLS dengan sertifikat tepercaya. Jika diperlukan, pasang CA Supabase melalui NODE_EXTRA_CA_CERTS sebelum menjalankan Node.
+3. Salin .env.example ke .env (PowerShell di Windows menggunakan perintah di bawah). Jika .env sudah ada, jangan timpa file tersebut. Semua rahasia hanya untuk backend.
+4. Isi SUPABASE_URL (Project URL HTTPS) dan SUPABASE_SECRET_KEY (sb_secret_...) dari proyek yang sama. Aktifkan Data API untuk public. Fungsi public.facilink_api hanya untuk service_role. Jangan masukkan secret key ke web atau mobile.
 5. Isi JWT_SECRET dengan hasil acak dari perintah Node di bawah. Isi tiga CLOUDINARY_* dari dashboard Cloudinary. WEB_ORIGIN harus sesuai asal web admin.
-6. Tentukan ADMIN_EMAIL dan ADMIN_PASSWORD (10 karakter minimum, maksimal 72 byte), jalankan npm run admin sekali, lalu hapus dua nilai tersebut dari .env.local. Jalankan npm run dev. Untuk produksi gunakan npm start dengan env server.
+6. Jika belum ada admin, tentukan ADMIN_EMAIL dan ADMIN_PASSWORD (10 karakter minimum, maksimal 72 byte), jalankan npm run admin sekali, lalu hapus dua nilai tersebut dari .env. Jalankan npm run dev. Untuk produksi gunakan npm start dengan env server.
 
 ~~~powershell
-Copy-Item .env.example .env.local
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
 ~~~
 
@@ -61,6 +61,7 @@ Pertahankan 001. Hentikan API versi lama selama migrasi.
 2. **003_support.sql** menambahkan dukungan dan kotak masuk per siswa. Notifikasi lama disalin dari histori. Pakai ID notifikasi yang baru saat menandai dibaca.
 3. **004_impact.sql** memberikan poin verifikasi untuk laporan lama berstatus diverifikasi, diproses atau selesai. Badge yang memenuhi syarat langsung diterbitkan.
 4. **005_compare.sql** menyimpan foto pada histori, menambahkan permintaan bukti dan ulasan. Foto hasil lama yang belum tersedia akan tampil sebagai array kosong.
+5. **006_supabase_api.sql** menyediakan operasi backend melalui Supabase SDK. Akses tabel tetap privat.
 
 ### Explore
 - GET /api/gedung, /api/lantai, /api/lokasi untuk pengguna yang login. Admin POST ke rute yang sama. Gedung dan lantai memerlukan nama serta kode_objek sesuai Blender. Lantai juga memerlukan gedung_id. Lokasi boleh menyertakan lantai_id dan kode_objek. Gunakan nama lokasi unik, misalnya Gedung A - 101.

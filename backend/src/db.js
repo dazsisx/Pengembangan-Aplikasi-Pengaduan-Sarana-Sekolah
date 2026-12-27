@@ -1,4 +1,4 @@
-import postgres from 'postgres';
+import { createClient } from '@supabase/supabase-js';
 import bcrypt from 'bcryptjs';
 
 export function required(name) {
@@ -8,14 +8,31 @@ export function required(name) {
 }
 
 export function connect() {
-  const sql = postgres(required('DATABASE_URL'), {
-    ssl: { rejectUnauthorized: true },
-    prepare: false,
-    max: 5,
+  const key = required('SUPABASE_SECRET_KEY');
+  if (!key.startsWith('sb_secret_'))
+    throw new Error('Gunakan Secret Key server Supabase');
+  const client = createClient(required('SUPABASE_URL'), key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
   });
-  return {
-    query: (text, params = []) => sql.unsafe(text, params),
-    close: () => sql.end(),
+  return { query: rpcQuery(client) };
+}
+
+export function rpcQuery(client) {
+  return async (operation, args = []) => {
+    const { data, error } = await client.rpc('facilink_api', {
+      operation,
+      params: args,
+    });
+    if (error)
+      throw Object.assign(
+        new Error('Periksa Supabase URL, Secret Key dan migrasi 006'),
+        { code: error.code },
+      );
+    return data;
   };
 }
 
@@ -34,15 +51,12 @@ export async function createUser(
       { status: 400 },
     );
   }
-  const [user] = await query(
-    'insert into facilink.users(login,nama,kelas,password_hash,role) values($1,$2,$3,$4,$5) returning id,login,nama,kelas,role',
-    [
-      login.trim().toLowerCase(),
-      nama,
-      kelas ?? null,
-      await bcrypt.hash(password, 12),
-      role,
-    ],
-  );
+  const [user] = await query('create_user', [
+    login.trim().toLowerCase(),
+    nama,
+    kelas ?? null,
+    await bcrypt.hash(password, 12),
+    role,
+  ]);
   return user;
 }

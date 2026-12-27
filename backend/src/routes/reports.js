@@ -21,71 +21,39 @@ export function reports(app, { query, one, images }) {
     const data = fields(req.body);
 
     const row = await withPhotos(images, req.files || [], (photos) =>
-      one(
-        `insert into facilink.laporan(judul,deskripsi,kategori_id,lokasi_id,siswa_id,foto)
-        values($1,$2,$3,$4,$5,array(select jsonb_array_elements_text($6::jsonb))) returning id,nomor,status`,
-        [...data, req.user.id, photos],
-      ),
+      one('submit', [...data, req.user.id, photos]),
     );
     res.status(201).json(row);
   });
 
   const owner = (req) => (req.user.role === 'siswa' ? req.user.id : null);
-  const base = `select (select count(*)::int from facilink.dukungan_laporan d where d.laporan_id=l.id) as dukungan,l.minta_bukti,l.id,l.nomor,l.judul,l.status,l.dibuat,l.siswa_id,l.kategori_id,l.lokasi_id,
-    u.nama as siswa,u.login as nis,k.nama as kategori,r.nama as lokasi
-    from facilink.laporan l join facilink.users u on u.id=l.siswa_id
-    join facilink.kategori k on k.id=l.kategori_id join facilink.lokasi r on r.id=l.lokasi_id`;
   app.get('/api/laporan', async (req, res) => {
     const q = req.query;
-    const params = [owner(req)];
-    const where = ['($1::uuid is null or l.siswa_id=$1)'];
-    for (const [key, column] of Object.entries({
-      kategori_id: 'l.kategori_id',
-      lokasi_id: 'l.lokasi_id',
-      nis: 'u.login',
-      status: 'l.status',
-    })) {
-      if (q[key] !== undefined)
-        where.push(column + '=$' + params.push(text(q[key]).toLowerCase()));
-    }
-    if (q.siswa)
-      where.push(
-        'strpos(lower(u.nama),lower($' + params.push(text(q.siswa)) + '))>0',
-      );
-    if (q.tanggal || q.bulan) {
-      const date = q.tanggal ? text(q.tanggal) : text(q.bulan) + '-01';
-      if (!/^\d{4}-\d\d-\d\d$/.test(date) || (q.tanggal && q.bulan))
-        fail(400, 'Periksa tanggal atau bulan');
-      const start = '$' + params.push(date) + '::date';
-      const interval = q.tanggal ? '1 day' : '1 month';
-      where.push(`l.dibuat >= (${start}::timestamp at time zone 'Asia/Jakarta')
-        and l.dibuat < ((${start} + interval '${interval}') at time zone 'Asia/Jakarta')`);
-    }
+    const date = q.tanggal
+      ? text(q.tanggal)
+      : q.bulan
+        ? text(q.bulan) + '-01'
+        : null;
+    if (date && (!/^\d{4}-\d\d-\d\d$/.test(date) || (q.tanggal && q.bulan)))
+      fail(400, 'Periksa tanggal atau bulan');
     res.json(
-      await query(
-        base +
-          ' where ' +
-          where.join(' and ') +
-          ' order by l.dibuat desc,l.nomor desc limit 30 offset $' +
-          params.push((id(q.page ?? 1) - 1) * 30),
-        params,
-      ),
+      await query('reports', [
+        owner(req),
+        q.kategori_id ? id(q.kategori_id) : null,
+        q.lokasi_id ? id(q.lokasi_id) : null,
+        q.nis ? text(q.nis).toLowerCase() : null,
+        q.siswa ? text(q.siswa) : null,
+        q.status ? text(q.status).toLowerCase() : null,
+        date,
+        Boolean(q.tanggal),
+        (id(q.page ?? 1) - 1) * 30,
+      ]),
     );
   });
   app.get('/api/laporan/:id', async (req, res) => {
-    const report = found(
-      await one(
-        base.replace('select ', 'select l.deskripsi,l.foto, ') +
-          ' where l.id=$1 and ($2::uuid is null or l.siswa_id=$2)',
-        [req.params.id, owner(req)],
-      ),
-    );
+    const report = found(await one('detail', [req.params.id, owner(req)]));
     report.foto = report.foto.map(images.url);
-    report.histori = await query(
-      `select h.id,h.status,h.pesan,h.dibuat,h.dibaca,h.foto,v.rating,v.komentar,v.beres,u.nama,u.role
-      from facilink.histori h join facilink.users u on u.id=h.aktor_id left join facilink.ulasan_perbaikan v on v.penyelesaian_id=h.id where h.laporan_id=$1 order by h.id`,
-      [report.id],
-    );
+    report.histori = await query('history', [report.id]);
     for (const event of report.histori) event.foto = event.foto.map(images.url);
     report.sesudah =
       report.histori.findLast((event) => event.status === 'selesai')?.foto ??
@@ -95,11 +63,7 @@ export function reports(app, { query, one, images }) {
   app.put('/api/laporan/:id', siswa, async (req, res) => {
     res.json(
       found(
-        await one(
-          `update facilink.laporan set judul=$1,deskripsi=$2,kategori_id=$3,lokasi_id=$4
-      where id=$5 and siswa_id=$6 and status='menunggu' returning id,nomor,status`,
-          [...fields(req.body), req.params.id, req.user.id],
-        ),
+        await one('edit', [...fields(req.body), req.params.id, req.user.id]),
       ),
     );
   });
@@ -114,21 +78,14 @@ export function reports(app, { query, one, images }) {
     if (status !== 'selesai' && files.length)
       fail(400, 'Foto hanya untuk penyelesaian');
     const row = await withPhotos(images, files, async (photos) => {
-      const event = await one(
-        `with changed as (
-  update facilink.laporan set status=$1::facilink.tahap,minta_bukti=case when $1::facilink.tahap='diproses' then minta_bukti else false end where id=$2 and status=$3 returning id,status
-) insert into facilink.histori(laporan_id,aktor_id,status,pesan,foto)
-select id,$4,status,$5,array(select jsonb_array_elements_text($6::jsonb)) from changed
-returning id,laporan_id,status,pesan,dibuat`,
-        [
-          status,
-          req.params.id,
-          transitions[status],
-          req.user.id,
-          pesan,
-          photos,
-        ],
-      );
+      const event = await one('transition', [
+        status,
+        req.params.id,
+        transitions[status],
+        req.user.id,
+        pesan,
+        photos,
+      ]);
       if (!event) fail(409, 'Laporan tidak tersedia atau urutan status salah');
       return event;
     });
@@ -138,10 +95,11 @@ returning id,laporan_id,status,pesan,dibuat`,
     res
       .status(201)
       .json(
-        await one(
-          'insert into facilink.histori(laporan_id,aktor_id,pesan) values($1,$2,$3) returning *',
-          [req.params.id, req.user.id, text(req.body.pesan, 2000)],
-        ),
+        await one('feedback', [
+          req.params.id,
+          req.user.id,
+          text(req.body.pesan, 2000),
+        ]),
       );
   });
 }
