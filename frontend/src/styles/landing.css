@@ -185,7 +185,7 @@ article h3 {
   overflow: hidden;
   position: relative;
   border-block: 2px solid var(--ink);
-  font: 750 23px var(--title);
+  font: 750 20px var(--title);
   padding-block: 17px;
 }
 .ticker div {
@@ -200,14 +200,8 @@ article h3 {
   animation-play-state: paused;
 }
 .ticker span:before {
-  content: "";
-  display: inline-block;
-  width: 11px;
-  height: 11px;
-  transform: rotate(45deg);
-  background: var(--ink);
-  vertical-align: middle;
-  margin: 0 28px;
+  content: "/";
+  margin: 0 9px;
 }
 .ticker button {
   position: absolute;
@@ -215,9 +209,13 @@ article h3 {
   top: 0;
   bottom: 0;
   z-index: 1;
+  opacity: 0;
   width: 60px;
   background: var(--sun);
   border-right: 2px solid;
+}
+.ticker:is(:hover, :focus-within, .paused) button {
+  opacity: 1;
 }
 .pad {
   padding-block: clamp(60px, 7vw, 110px);
@@ -254,39 +252,6 @@ article h3 {
   font-size: clamp(18px, 2vw, 27px);
   max-width: 46ch;
 }
-#hp {
-  background: var(--sun);
-  border-block: 2px solid;
-}
-label {
-  display: grid;
-  gap: 8px;
-  font-weight: 700;
-  max-width: 320px;
-}
-select,
-textarea,
-.poster,
-.phone,
-article {
-  background: var(--paper);
-  border: 2px solid;
-  border-radius: 12px;
-  padding: 12px;
-  min-width: 0;
-  width: 100%;
-}
-.demo {
-  justify-content: center;
-  gap: 4%;
-}
-.poster {
-  width: 42%;
-  transform: rotate(-5deg);
-  text-align: center;
-  font-weight: 750;
-  box-shadow: 4px 5px;
-}
 .qr {
   position: relative;
   aspect-ratio: 1;
@@ -306,56 +271,6 @@ article {
   background: var(--red);
   animation: scan 3s ease-in-out infinite alternate;
   top: 0;
-}
-.phone {
-  width: 49%;
-  max-width: 310px;
-  display: grid;
-  gap: 14px;
-  border: 7px solid;
-  border-radius: 34px;
-  padding: 22px 16px;
-  font-size: 15px;
-}
-.phone:before {
-  content: "";
-  width: 30%;
-  height: 6px;
-  margin: 0 auto 12px;
-  border-radius: 6px;
-  background: var(--ink);
-}
-.phone small {
-  min-height: 40px;
-}
-.phone .btn {
-  padding-inline: 5px;
-}
-textarea {
-  resize: vertical;
-  min-height: 94px;
-}
-.filters {
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.filters button {
-  background: none;
-}
-.cards article {
-  padding: 24px;
-  animation: enter 0.32s ease-out;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 3px 4px;
-}
-article p {
-  padding-bottom: 36px;
-}
-article b {
-  border-top: 2px dashed;
-  padding-top: 12px;
-  margin-top: auto;
 }
 .faq {
   border-top: 2px solid;
@@ -441,16 +356,6 @@ footer .wrap {
   .actions {
     gap: 10px;
     flex-wrap: wrap;
-  }
-  .demo {
-    gap: 8px;
-  }
-  .phone {
-    width: 56%;
-    padding: 16px 10px;
-  }
-  .poster {
-    padding: 6px;
   }
   .cards {
     grid-template-columns: 1fr 1fr;
@@ -550,19 +455,6 @@ footer .wrap {
   .instruction p {
     font-size: 16px;
   }
-  .demo {
-    margin-top: 38px;
-    flex-direction: column;
-    gap: 24px;
-  }
-  .poster {
-    width: 200px;
-    padding: 14px;
-  }
-  .phone {
-    width: 95%;
-    padding: 24px 16px;
-  }
   .cards {
     grid-template-columns: 1fr;
   }
@@ -618,15 +510,6 @@ footer .wrap {
     cursor: not-allowed;
   }
 }
-.comingSoon {
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border: 2px dashed;
-  border-radius: 8px;
-  padding: 12px;
-  font: 750 22px var(--title);
-}
 .mobileLink button:disabled {
   cursor: not-allowed;
   transform: none;
@@ -638,13 +521,254 @@ footer .wrap {
   flex-direction: column;
   align-items: flex-start;
 }
-@media (max-width: 760px) {
-  #hp .poster:has(.comingSoon) {
-    display: block;
-    transform: none;
-    width: 100%;
+#hp {
+  background: var(--sun);
+}
+#hp .wrap,
+#pantau {
+  width: min(84%, 1200px);
+  padding-block: 80px;
+  font-size: 14px;
+  font-weight: 400;
+}
+#hp h2,
+#pantau h2 {
+  font-size: clamp(34px, 3.7vw, 52px);
+  letter-spacing: 0;
+  font-weight: 740;
+  line-height: 1.12;
+}
+#hp .split {
+  grid-template-columns: 46% 50%;
+}
+#hp p {
+  max-width: 365px;
+  margin: 16px 0;
+  font-size: 16px;
+}
+#hp strong {
+  display: block;
+}
+.demo {
+  justify-content: space-between;
+  gap: 16px;
+}
+.poster,
+.phone {
+  width: 45%;
+  max-width: 248px;
+  font-weight: 700;
+}
+.poster {
+  text-align: center;
+  transform: rotate(-3deg);
+  box-shadow: 8px 9px;
+  background: white;
+  padding: 24px 0;
+  padding-inline: 4%;
+  border-radius: 16px;
+}
+.poster b {
+  font: 800 20px var(--title);
+}
+.poster small,
+.phone small {
+  display: block;
+  color: #52617c;
+  font-weight: 500;
+}
+.qr {
+  margin: 12px 0 14px;
+}
+.phone {
+  display: flex;
+  flex-direction: column;
+  transform: rotate(3deg);
+  background: var(--paper);
+  border: 10px solid;
+  border-radius: 38px;
+  padding: 24px 14px 18px;
+  min-height: 458px;
+}
+.phone h3 {
+  font-size: 19px;
+  margin-bottom: 16px;
+  letter-spacing: 0;
+}
+.location {
+  background: #e5ebf7;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.camera {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px dashed;
+  border-radius: 10px;
+  height: 112px;
+  margin-top: 10px;
+}
+.camera input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.camera:focus-within {
+  outline: 2px solid;
+}
+.choices {
+  display: flex;
+  gap: 6px;
+}
+.choices button {
+  font: 500 12px "Plus Jakarta Sans Variable";
+  flex: 1;
+  position: relative;
+  isolation: isolate;
+}
+.choices button:before {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
+  border: 1px solid var(--ink);
+  border-radius: 25px;
+  z-index: -1;
+}
+.choices button[aria-pressed="true"] {
+  color: white;
+}
+.choices button[aria-pressed="true"]:before {
+  background: var(--ink);
+}
+.phone > input {
+  font: 500 12px "Plus Jakarta Sans Variable";
+  padding: 10px;
+  border-radius: 9px;
+  border: 1px solid #c5cfe0;
+  background: transparent;
+  width: 100%;
+}
+.phone > input::placeholder {
+  color: #52617c;
+}
+.phone > small {
+  line-height: 1.3;
+  margin-block: 5px;
+}
+.submit {
+  background: var(--sun);
+  margin-top: auto;
+  border-radius: 32px;
+}
+#pantau {
+  padding-bottom: 110px;
+}
+#pantau > p {
+  margin: 10px 0 24px;
+  max-width: none;
+}
+.filters {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.filters button {
+  border: 1px solid var(--ink);
+  border-radius: 32px;
+  padding: 6px 18px;
+  min-height: 38px;
+  position: relative;
+  background: transparent;
+}
+.filters button:before {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+}
+.cards {
+  margin-top: 22px;
+}
+.cards article {
+  background: white;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid;
+  border-radius: 14px;
+  padding: 18px;
+  gap: 8px;
+  animation: enter 0.32s ease-out;
+}
+.cards small {
+  color: #52617c;
+  font-size: 12px;
+}
+.cards h3 {
+  font: 700 17px/1.35 "Plus Jakarta Sans Variable";
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+.cards b {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 5px;
+}
+[data-status="Diperbaiki"] {
+  background: #ffe8a6;
+  color: #814700;
+}
+[data-status="Baru masuk"] {
+  background: #fce0dc;
+  color: #ab2016;
+}
+[data-status="Diverifikasi"] {
+  background: #dde7fc;
+  color: #1749ac;
+}
+[data-status="Selesai"] {
+  background: #d6efde;
+  color: #075d35;
+}
+@media (max-width: 1000px) {
+  #hp .wrap,
+  #pantau {
+    width: 90%;
   }
-  .comingSoon {
-    aspect-ratio: auto;
+  #hp .split {
+    grid-template-columns: 38% 59%;
+  }
+  .phone {
+    width: 52%;
+    padding-inline: 10px;
+  }
+  .poster {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 760px) {
+  #hp .wrap,
+  #pantau {
+    padding-block: 54px;
+  }
+  .demo {
+    justify-content: center;
+    margin-top: 34px;
+  }
+  .phone {
+    width: 230px;
+    padding-inline: 14px;
+  }
+  #hp strong {
+    margin-top: 18px;
+  }
+  .filters button {
+    padding-inline: 13px;
+    min-height: 44px;
   }
 }

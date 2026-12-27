@@ -101,17 +101,16 @@ export function Hero() {
           {paused ? <Play /> : <Pause />}
         </button>
         <div>
-          {[0, 1].map((i) => (
-            <div key={i} aria-hidden={i === 1}>
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} aria-hidden={i > 0}>
               {[
-                "Meja goyah",
-                "Keran bocor",
-                "Pintu macet",
-                "Lampu padam",
-                "Atap bocor",
                 "Kipas rusak",
-                "Kaca retak",
+                "Pintu macet",
                 "Kursi patah",
+                "Lampu mati",
+                "Keran bocor",
+                "Proyektor buram",
+                "Atap bocor",
               ].map((t) => (
                 <span key={t}>{t}</span>
               ))}
