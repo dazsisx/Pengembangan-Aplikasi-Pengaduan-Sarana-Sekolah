@@ -1,3 +1,4 @@
+import { filters, page } from '../admin/filters.js';
 import { admin, siswa, text, id, fail, found } from '../middleware/checks.js';
 import { upload, withPhotos } from '../services/upload.js';
 const transitions = {
@@ -29,6 +30,14 @@ export function reports(app, { query, one, images }) {
   const owner = (req) => (req.user.role === 'siswa' ? req.user.id : null);
   app.get('/api/laporan', async (req, res) => {
     const q = req.query;
+    if (req.user.role === 'admin') {
+      return res.json(
+        await query('admin.reports', [
+          req.user.id,
+          { ...filters(q), ...page(q) },
+        ]),
+      );
+    }
     const date = q.tanggal
       ? text(q.tanggal)
       : q.bulan
@@ -46,7 +55,7 @@ export function reports(app, { query, one, images }) {
         q.status ? text(q.status).toLowerCase() : null,
         date,
         Boolean(q.tanggal),
-        (id(q.page ?? 1) - 1) * 30,
+        page(q).offset,
       ]),
     );
   });

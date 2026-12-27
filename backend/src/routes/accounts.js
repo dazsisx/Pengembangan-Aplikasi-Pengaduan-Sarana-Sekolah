@@ -9,30 +9,34 @@ export function accounts(app, { query, one, secret }) {
     const password = req.body.password;
     if (
       !user ||
+      !user.aktif ||
       typeof password !== 'string' ||
       Buffer.byteLength(password) > 72 ||
       !(await bcrypt.compare(password, user.password_hash))
     )
       fail(401, 'Login gagal');
+    if (user.role === 'admin') await one('admin.login', [user.id, {}]);
     res.json({
-      token: jwt.sign({ sub: user.id }, secret, { expiresIn: '8h' }),
+      token: jwt.sign({ sub: user.id, ver: user.versi }, secret, {
+        expiresIn: '8h',
+      }),
       role: user.role,
     });
   });
   app.use('/api', async (req, res, next) => {
-    let sub;
+    let claims;
     try {
       const token = req.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
-      sub = jwt.verify(token, secret, { algorithms: ['HS256'] }).sub;
+      claims = jwt.verify(token, secret, { algorithms: ['HS256'] });
     } catch {
       fail(401, 'Silakan login kembali');
     }
-    req.user = await one('profile', [sub]);
+    req.user = await one('profile', [claims.sub, claims.ver ?? 0]);
     if (!req.user) fail(401, 'Akun tidak tersedia');
     next();
   });
   app.get('/api/me', (req, res) => res.json(req.user));
-  app.post('/api/siswa', admin, async ({ body }, res) => {
+  app.post('/api/siswa', admin, async ({ body, user }, res) => {
     res.status(201).json(
       await createUser(
         query,
@@ -43,6 +47,7 @@ export function accounts(app, { query, one, secret }) {
           password: body.password,
         },
         'siswa',
+        user.id,
       ),
     );
   });

@@ -4,7 +4,7 @@ Gunakan Node 24 dari folder backend. Server mengakses PostgreSQL Supabase melalu
 
 ## Konfigurasi
 
-1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 006_supabase_api.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 005, cukup jalankan 006. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
+1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 007_admin.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 006, cukup jalankan 007 sebelum memulai backend baru. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
 2. Jalankan npm install. Repo lama melacak node_modules, jadi periksa perubahan Git sebelum commit.
 3. Salin .env.example ke .env (PowerShell di Windows menggunakan perintah di bawah). Jika .env sudah ada, jangan timpa file tersebut. Semua rahasia hanya untuk backend.
 4. Isi SUPABASE_URL (Project URL HTTPS) dan SUPABASE_SECRET_KEY (sb_secret_...) dari proyek yang sama. Aktifkan Data API untuk public. Fungsi public.facilink_api hanya untuk service_role. Jangan masukkan secret key ke web atau mobile.
@@ -62,6 +62,7 @@ Pertahankan 001. Hentikan API versi lama selama migrasi.
 3. **004_impact.sql** memberikan poin verifikasi untuk laporan lama berstatus diverifikasi, diproses atau selesai. Badge yang memenuhi syarat langsung diterbitkan.
 4. **005_compare.sql** menyimpan foto pada histori, menambahkan permintaan bukti dan ulasan. Foto hasil lama yang belum tersedia akan tampil sebagai array kosong.
 5. **006_supabase_api.sql** menyediakan operasi backend melalui Supabase SDK. Akses tabel tetap privat.
+6. **007_admin.sql** menambah operasi admin, data petugas, pengaturan sekolah, statistik, notifikasi, log dan versi sesi. Lihat [panduan API admin](docs/admin.md) dan [template Excel](docs/template-siswa.xlsx).
 
 ### Explore
 - GET /api/gedung, /api/lantai, /api/lokasi untuk pengguna yang login. Admin POST ke rute yang sama. Gedung dan lantai memerlukan nama serta kode_objek sesuai Blender. Lantai juga memerlukan gedung_id. Lokasi boleh menyertakan lantai_id dan kode_objek. Gunakan nama lokasi unik, misalnya Gedung A - 101.

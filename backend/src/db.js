@@ -29,18 +29,14 @@ export function rpcQuery(client) {
     });
     if (error)
       throw Object.assign(
-        new Error('Periksa Supabase URL, Secret Key dan migrasi 006'),
+        new Error('Periksa Supabase URL, Secret Key dan migrasi 007'),
         { code: error.code },
       );
     return data;
   };
 }
 
-export async function createUser(
-  query,
-  { login, nama, kelas, password },
-  role,
-) {
+export function checkPassword(password) {
   if (
     typeof password !== 'string' ||
     password.length < 10 ||
@@ -51,12 +47,21 @@ export async function createUser(
       { status: 400 },
     );
   }
+}
+export async function createUser(
+  query,
+  { login, nama, kelas, password },
+  role,
+  actor = null,
+) {
+  checkPassword(password);
   const [user] = await query('create_user', [
     login.trim().toLowerCase(),
     nama,
     kelas ?? null,
     await bcrypt.hash(password, 12),
     role,
+    { actor },
   ]);
   return user;
 }

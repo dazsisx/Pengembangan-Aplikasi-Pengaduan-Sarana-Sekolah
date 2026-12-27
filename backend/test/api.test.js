@@ -1,3 +1,4 @@
+import ExcelJS from 'exceljs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
@@ -320,6 +321,226 @@ test('Alur Facilink', async (t) => {
         (await api(admin, url)).histori.find((h) => h.id === first.id).beres,
         false,
       );
+    },
+  );
+  await t.test(
+    'Admin: akses, statistik, penugasan, filter, ulasan dan notifikasi',
+    async () => {
+      await api(a, 'admin/dashboard', 'GET', null, 403);
+      await api('', 'admin/siswa', 'GET', null, 401);
+      const staff = await api(
+        admin,
+        'admin/petugas',
+        'POST',
+        { nama: 'Adi', keahlian: 'Listrik' },
+        201,
+      );
+      const job = await api(a, 'laporan', 'POST', body, 201);
+      const edit = 'admin/laporan/' + job.id;
+      await api(admin, edit, 'PATCH', { petugas_id: staff.id }, 409);
+      await api(admin, edit, 'PATCH', { prioritas: 'darurat' });
+      await api(admin, edit, 'PATCH', { prioritas: 'x' }, 400);
+      await api(admin, 'laporan/' + job.id + '/status', 'PATCH', {
+        status: 'diverifikasi',
+        pesan: 'Diterima',
+      });
+      await api(admin, edit, 'PATCH', {
+        petugas_id: staff.id,
+        catatan: 'Periksa kipas',
+      });
+      assert.equal((await api(admin, 'admin/petugas'))[0].tugas_aktif, 1);
+      await api(
+        admin,
+        'admin/petugas/' + staff.id,
+        'PATCH',
+        { aktif: false },
+        409,
+      );
+      const criteria =
+        '?prioritas=darurat&petugas_id=' +
+        staff.id +
+        '&gedung_id=1&lantai_id=1';
+      const stats = await api(admin, 'admin/dashboard' + criteria);
+      assert.equal(stats.total, 1);
+      assert.equal(stats.tren.length, 2);
+      assert.equal(stats.mendesak[0].id, job.id);
+      assert.equal(stats.status.diverifikasi, 1);
+      assert.equal((await api(admin, 'laporan' + criteria))[0].petugas, 'Adi');
+      assert.equal(
+        (await api(admin, 'laporan/' + job.id)).prioritas,
+        'darurat',
+      );
+      assert.equal(
+        (await api(admin, 'admin/penugasan?laporan_id=' + job.id)).length,
+        2,
+      );
+      assert.equal((await api(admin, 'peta?lantai_id=1'))[0].darurat, true);
+      await api(
+        admin,
+        'admin/dashboard?dari=2026-02-30&sampai=2026-03-12',
+        'GET',
+        null,
+        400,
+      );
+      assert((await api(admin, 'admin/ulasan')).length >= 2);
+      const notices = await api(admin, 'admin/notifikasi?belum=true');
+      for (const kind of [
+        'laporan_baru',
+        'dukungan',
+        'bukti',
+        'ulasan',
+        'pemeriksaan_ulang',
+      ])
+        assert(
+          notices.some((n) => n.jenis === kind),
+          kind,
+        );
+      assert(
+        (await api(admin, 'admin/notifikasi/' + notices[0].id, 'PATCH', {}))
+          .dibaca,
+      );
+      await api(admin, edit, 'PATCH', { petugas_id: null });
+      await api(admin, 'admin/petugas/' + staff.id, 'PATCH', { aktif: false });
+      await api(admin, edit, 'PATCH', { petugas_id: staff.id }, 409);
+    },
+  );
+  await t.test(
+    'Admin: master, visibilitas lokasi, histori, pengaturan',
+    async () => {
+      for (const table of ['kategori', 'lokasi', 'gedung', 'lantai']) {
+        const path = 'admin/' + table;
+        assert((await api(admin, path)).length > 0);
+        await api(admin, path + '/1', 'PATCH', { aktif: false });
+        assert(!(await api(a, table)).some((r) => r.id === 1));
+        await api(a, 'laporan', 'POST', body, 400);
+        assert.equal((await api(admin, 'laporan/' + report.id)).id, report.id);
+        await api(admin, path + '/1', 'PATCH', { aktif: true });
+      }
+      const mapping = (await api(admin, 'admin/ruang-kelas'))[0];
+      await api(
+        admin,
+        'admin/ruang-kelas/' + encodeURIComponent(mapping.kelas),
+        'DELETE',
+      );
+      await api(
+        admin,
+        'admin/pengaturan',
+        'PATCH',
+        { model_url: 'http://example.org/a.glb' },
+        400,
+      );
+      const config = {
+        nama: 'Sekolah uji',
+        model_url: 'https://example.org/a.glb',
+        model_versi: '1',
+      };
+      await api(admin, 'admin/pengaturan', 'PATCH', config);
+      assert.equal((await api(admin, 'admin/pengaturan')).nama, config.nama);
+      assert.equal((await api(a, 'peta/model')).model_url, config.model_url);
+    },
+  );
+  await t.test(
+    'Admin: impor atomik, reset password, pencabutan sesi',
+    async () => {
+      const book = new ExcelJS.Workbook();
+      const sheet = book.addWorksheet('Siswa');
+      sheet.addRow(['nis', 'nama', 'kelas', 'password']);
+      sheet.addRow(['0003', 'Siswa Uji', 'XI', password]);
+      async function excel(status) {
+        const form = new FormData();
+        form.set(
+          'file',
+          new Blob([await book.xlsx.writeBuffer()]),
+          'siswa.xlsx',
+        );
+        return api(admin, 'admin/siswa/impor', 'POST', form, status);
+      }
+      assert.equal((await excel(201)).jumlah, 1);
+      sheet.addRow(['0004', 'Ani', 'XI', password]);
+      await excel(409);
+      assert.equal((await api(admin, 'admin/siswa?cari=0004')).length, 0);
+      const [student] = await api(admin, 'admin/siswa?cari=0003');
+      assert(!('password_hash' in student));
+      const path = 'admin/siswa/' + student.id;
+      const session = await login('0003');
+      await api(admin, path, 'PATCH', { role: 'admin' }, 400);
+      await api(admin, path, 'PATCH', { nama: 'Ayu' });
+      assert.equal((await api(admin, path)).nama, 'Ayu');
+      await api(admin, path, 'PATCH', { aktif: false });
+      await api(session, 'me', 'GET', null, 401);
+      await api('', 'login', 'POST', { login: '0003', password }, 401);
+      await api(admin, path, 'PATCH', { aktif: true });
+      await api(session, 'me', 'GET', null, 401);
+      const session2 = await login('0003');
+      const changed = randomUUID();
+      await api(admin, path + '/password', 'PATCH', { password: changed });
+      await api(session2, 'me', 'GET', null, 401);
+      assert.equal(
+        (await api('', 'login', 'POST', { login: '0003', password: changed }))
+          .role,
+        'siswa',
+      );
+      await api(
+        admin,
+        'admin/siswa/' + (await api(admin, 'me')).id,
+        'PATCH',
+        { aktif: false },
+        404,
+      );
+      const logs = await api(admin, 'admin/aktivitas');
+      assert(logs.some((l) => l.aksi === 'admin.reset'));
+      assert(!JSON.stringify(logs).includes(changed));
+    },
+  );
+  await t.test('Rekap XLSX dan PDF terfilter', async () => {
+    for (const format of ['pdf', 'xlsx']) {
+      const response = await fetch(
+        'http://127.0.0.1:' +
+          server.address().port +
+          '/api/admin/rekap?prioritas=darurat&format=' +
+          format,
+        { headers: { authorization: 'Bearer ' + admin } },
+      );
+      assert.equal(response.status, 200);
+      const data = Buffer.from(await response.arrayBuffer());
+      if (format === 'pdf')
+        assert.equal(data.subarray(0, 5).toString(), '%PDF-');
+      else {
+        const book = new ExcelJS.Workbook();
+        await book.xlsx.load(data);
+        assert.equal(book.worksheets[0].rowCount, 2);
+        assert.equal(book.worksheets[0].getCell('C2').value, '001');
+      }
+    }
+  });
+
+  await t.test(
+    'Identitas sekolah, isolasi notifikasi dan keamanan sesi admin',
+    async () => {
+      assert.equal((await api(a, 'sekolah')).nama, 'Sekolah uji');
+      await createUser(
+        query,
+        { login: 'admin2', nama: 'Kedua', password },
+        'admin',
+      );
+      const other = await login('admin2');
+      const notice = (await api(admin, 'admin/notifikasi'))[0];
+      await api(other, 'admin/notifikasi/' + notice.id, 'PATCH', {}, 404);
+      await api(other, 'admin/profil', 'PATCH', { nama: 'Admin Dua' });
+      await api(
+        other,
+        'admin/password',
+        'PATCH',
+        { password_lama: 'xx', password },
+        403,
+      );
+      await api(other, 'admin/password', 'PATCH', {
+        password_lama: password,
+        password: randomUUID(),
+      });
+      await api(other, 'me', 'GET', null, 401);
+      await api(admin, 'admin/sesi', 'DELETE');
+      await api(admin, 'me', 'GET', null, 401);
     },
   );
 });

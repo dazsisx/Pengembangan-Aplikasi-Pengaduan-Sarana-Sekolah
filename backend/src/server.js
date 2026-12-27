@@ -8,6 +8,7 @@ if (Buffer.byteLength(secret) < 32)
 const images = photos();
 const db = connect();
 await db.query('health');
+await db.query('school');
 const app = createApp(db.query, images, secret);
 const port = Number(process.env.PORT || 4000);
 app.listen(port, () => console.log('API Facilink aktif di port', port));
