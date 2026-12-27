@@ -1,7 +1,8 @@
 "use client";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-
+import { useEffect, useState } from "react";
+import { Brand } from "@/components/ui/Brand";
+import { Popup } from "@/components/ui/Popup";
 const links = [
   ["beranda", "Beranda"],
   ["cara-kerja", "Cara kerja"],
@@ -9,50 +10,7 @@ const links = [
   ["faq", "FAQ"],
 ];
 
-export function Popup({
-  label,
-  children,
-  admin = false,
-}: {
-  label: string;
-  children: ReactNode;
-  admin?: boolean;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  return (
-    <>
-      <button
-        className={admin ? "admin" : ""}
-        aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
-      >
-        {label}
-        {admin && <ArrowUpRight />}
-      </button>
-      <dialog
-        ref={dialog}
-        aria-label={label}
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current?.close();
-        }}
-      >
-        <div className="popup">
-          <button
-            className="close"
-            aria-label="Tutup"
-            onClick={() => dialog.current?.close()}
-          >
-            <X />
-          </button>
-          <h2>{label}</h2>
-          {children}
-        </div>
-      </dialog>
-    </>
-  );
-}
-
-export function Navigation({ children }: { children: ReactNode }) {
+export function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("beranda");
   useEffect(() => {
@@ -85,7 +43,9 @@ export function Navigation({ children }: { children: ReactNode }) {
           if ((e.target as Element).closest("a,.admin")) setOpen(false);
         }}
       >
-        {children}
+        <a href="#beranda" aria-label="Facilink, beranda">
+          <Brand />
+        </a>
         <nav
           id="menu"
           aria-label="Navigasi utama"

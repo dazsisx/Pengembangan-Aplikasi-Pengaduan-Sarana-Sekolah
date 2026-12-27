@@ -1,0 +1,75 @@
+:root {
+  --ink: #102940;
+  --sand: #faf5ed;
+  --mint: #baf2df;
+  --accent: #cf581f;
+  --line: #a3adb2;
+  --head: "Manrope Variable", sans-serif;
+  --bar: clamp(74px, 7vw, 100px);
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--bar);
+}
+body,
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dialog {
+  margin: 0;
+  padding: 0;
+}
+body {
+  color: var(--ink);
+  font:
+    clamp(16px, 1.45vw, 21px) / 1.4 "DM Sans Variable",
+    sans-serif;
+}
+ul,
+ol {
+  list-style: none;
+}
+img {
+  display: block;
+  height: auto;
+}
+a,
+button {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+button {
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+a,
+button,
+summary {
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+@media (max-width: 760px) {
+  :root {
+    --bar: 68px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
