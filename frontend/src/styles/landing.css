@@ -78,7 +78,7 @@ footer {
   margin-bottom: 20px;
 }
 h1 {
-  font-size: min(6.65vw, 101px);
+  font-size: min(6vw, 90px);
   line-height: 0.94;
 }
 h1 span {
@@ -182,7 +182,7 @@ article h3 {
   overflow: hidden;
   position: relative;
   border-block: 2px solid var(--ink);
-  font: 750 20px var(--title);
+  font: 750 20px var(--font);
   padding-block: 17px;
 }
 .ticker div {
@@ -523,7 +523,7 @@ details p {
   border-radius: 16px;
 }
 .poster b {
-  font: 800 20px var(--title);
+  font: 800 20px var(--font);
 }
 .poster small,
 .phone small {
@@ -582,7 +582,7 @@ details p {
   gap: 6px;
 }
 .choices button {
-  font: 500 12px "Plus Jakarta Sans Variable";
+  font: 500 12px var(--font);
   flex: 1;
   position: relative;
   isolation: isolate;
@@ -602,7 +602,7 @@ details p {
   background: var(--ink);
 }
 .phone > input {
-  font: 500 12px "Plus Jakarta Sans Variable";
+  font: 500 12px var(--font);
   padding: 10px;
   border-radius: 9px;
   border: 1px solid #c5cfe0;
@@ -663,7 +663,7 @@ details p {
   font-size: 12px;
 }
 .cards h3 {
-  font: 700 17px/1.35 "Plus Jakarta Sans Variable";
+  font: 700 17px/1.35 var(--font);
   letter-spacing: -0.015em;
   margin: 0;
 }
@@ -814,7 +814,7 @@ footer .wrap {
 }
 .footerColumns .footerBrand {
   color: var(--sun);
-  font: 800 24px var(--title);
+  font: 800 24px var(--font);
   margin: -6px 0 6px;
 }
 .footerMenu {
@@ -853,5 +853,64 @@ footer small {
   }
   footer .wrap {
     width: 90%;
+  }
+}
+
+@media (min-width: 761px) and (min-height: 600px) {
+  .firstScreen {
+    --navbar-height: 72px;
+    --ticker-height: 56px;
+    --hero-padding: 24px;
+    --caption-height: 40px;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+  .bar {
+    height: var(--navbar-height);
+    padding-block: 0;
+  }
+  .hero {
+    display: flex;
+    flex: 1;
+    padding-block: var(--hero-padding);
+  }
+  .hero .split {
+    padding-block: 0;
+  }
+  .hero h1 {
+    font-size: clamp(40px, 9svh, 72px);
+    @media (max-width: 1000px) {
+      font-size: clamp(40px, 9svh, 6vw);
+    }
+    line-height: 1.02;
+  }
+  .schoolName {
+    margin-bottom: 10px;
+  }
+  .hero p:not(.hint) {
+    margin: 14px 0 8px;
+    line-height: 1.45;
+  }
+  /* Keep the pins aligned by sizing the map and its image together. */
+  .map {
+    --space: calc(
+      100svh - var(--navbar-height) - var(--ticker-height) - 2 *
+        var(--hero-padding) - var(--caption-height)
+    );
+    max-width: calc(var(--space) * 680 / 485);
+    margin-inline: auto;
+  }
+  .map img {
+    max-height: 100%;
+  }
+  .ticker {
+    height: var(--ticker-height);
+    padding-block: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker > div > div {
+      flex-wrap: nowrap;
+    }
   }
 }

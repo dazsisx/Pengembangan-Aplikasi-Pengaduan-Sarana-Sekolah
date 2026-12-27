@@ -8,9 +8,11 @@ import { Footer } from "./Footer";
 export function Landing() {
   return (
     <div id="atas">
-      <Header />
       <main>
-        <Hero />
+        <div className="firstScreen">
+          <Header />
+          <Hero />
+        </div>
         <Guide />
         <Phone />
         <Board />

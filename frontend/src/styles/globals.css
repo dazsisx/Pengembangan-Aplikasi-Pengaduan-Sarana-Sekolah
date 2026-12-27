@@ -3,7 +3,7 @@
   --sun: #f5b80c;
   --paper: #fbfaf5;
   --red: #d12f22;
-  --title: "Bricolage Grotesque Variable", sans-serif;
+  --font: "Inter Variable", sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -15,9 +15,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
-  font:
-    500 17px/1.6 "Plus Jakarta Sans Variable",
-    sans-serif;
+  font: 500 17px/1.6 var(--font);
 }
 button,
 input,
@@ -64,7 +62,7 @@ h1,
 h2,
 h3,
 .logo {
-  font: 800 clamp(42px, 5.4vw, 84px) / 1 var(--title);
+  font: 800 clamp(42px, 5.4vw, 84px) / 1 var(--font);
   letter-spacing: -0.028em;
 }
 h3 {
