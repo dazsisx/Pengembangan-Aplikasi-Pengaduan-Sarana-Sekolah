@@ -1,35 +1,38 @@
 import { Plus } from "lucide-react";
 const questions = [
   [
-    "Siapa yang bisa melapor?",
-    "Siswa dan mahasiswa dengan akun Facilink dari sekolah atau kampus yang terdaftar bisa mengirim laporan melalui aplikasi.",
+    "Apa saja yang bisa dilaporkan?",
+    "Laporkan kerusakan bangunan, furnitur, elektronik, sanitasi, atau fasilitas lainnya. Kalau ada bahaya langsung, jauhi lokasi dan segera beri tahu guru atau petugas.",
   ],
   [
-    "Bagaimana cara mendapat akun?",
-    "Hubungi admin sekolah atau kampus. Siapkan NIS atau NIM agar admin bisa memeriksa data dan membuat akunmu.",
+    "Apakah foto wajib?",
+    "Tidak. Lokasi dan uraian kerusakan perlu diisi. Foto bisa membantu petugas memahami kondisinya.",
   ],
   [
-    "Apakah laporan harus disertai foto?",
-    "Foto awal bersifat opsional. Kamu bisa menyertakan hingga tiga foto JPEG, PNG, atau WebP, masing-masing maksimal 5 MB. Petugas juga bisa meminta bukti tambahan.",
+    "Apa fungsi kode QR?",
+    "Kode QR membuka FaciLink versi mobile. Pilih lokasi saat membuat laporan.",
   ],
   [
-    "Di mana saya bisa melihat progres?",
-    "Buka riwayat laporan di aplikasi, lalu pilih laporan yang ingin kamu pantau. Di sana kamu bisa melihat perubahan status, tanggapan petugas, dan foto hasil perbaikan.",
+    "Siapa yang menangani laporan?",
+    "Admin sekolah memeriksa laporan dan memperbarui statusnya. Petugas sarpras menangani perbaikan. Kepala sekolah bisa meminta rekap dari admin.",
+  ],
+  [
+    "Apakah papan ini menampilkan laporan sekolah?",
+    "Semua laporan di halaman ini adalah contoh. Untuk melihat perkembangan laporanmu, buka riwayat laporan di aplikasi.",
   ],
 ];
-
 export function FAQ() {
   return (
-    <section className="wrap block faq" id="faq">
-      <h2>Pertanyaan umum</h2>
+    <section className="wrap pad faq">
+      <h2>Tanya jawab</h2>
       <div>
-        {questions.map(([question, answer]) => (
-          <details key={question} name="faq">
+        {questions.map(([q, a]) => (
+          <details key={q}>
             <summary>
-              {question}
-              <Plus aria-hidden="true" />
+              {q}
+              <Plus />
             </summary>
-            <p>{answer}</p>
+            <p>{a}</p>
           </details>
         ))}
       </div>

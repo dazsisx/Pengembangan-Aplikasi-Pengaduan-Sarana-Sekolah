@@ -1,75 +1,89 @@
 :root {
-  --ink: #102940;
-  --sand: #faf5ed;
-  --mint: #baf2df;
-  --accent: #cf581f;
-  --line: #a3adb2;
-  --head: "Manrope Variable", sans-serif;
-  --bar: clamp(74px, 7vw, 100px);
+  --ink: #14284b;
+  --sun: #f5b80c;
+  --paper: #fbfaf5;
+  --red: #d12f22;
+  --title: "Bricolage Grotesque Variable", sans-serif;
 }
 * {
   box-sizing: border-box;
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: var(--bar);
 }
-body,
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    500 17px/1.6 "Plus Jakarta Sans Variable",
+    sans-serif;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+button,
+a,
+summary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 750;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  min-width: 44px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 5px;
+}
+svg {
+  flex-shrink: 0;
+}
 h1,
 h2,
 h3,
-p,
-ol,
-ul,
-dialog {
+p {
   margin: 0;
-  padding: 0;
 }
-body {
-  color: var(--ink);
-  font:
-    clamp(16px, 1.45vw, 21px) / 1.4 "DM Sans Variable",
-    sans-serif;
+h1,
+h2,
+h3,
+.logo {
+  font: 800 clamp(42px, 5.4vw, 84px) / 1 var(--title);
+  letter-spacing: -0.028em;
 }
-ul,
-ol {
-  list-style: none;
-}
-img {
-  display: block;
-  height: auto;
-}
-a,
-button {
-  color: inherit;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-button {
-  padding: 0;
-  background: none;
-  border: 0;
-  text-align: left;
-}
-a,
-button,
-summary {
-  transition:
-    color 0.2s,
-    background 0.2s;
+h3 {
+  font-size: 26px;
+  letter-spacing: -0.035em;
 }
 :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
-}
-@media (max-width: 760px) {
-  :root {
-    --bar: 68px;
-  }
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px white;
 }
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

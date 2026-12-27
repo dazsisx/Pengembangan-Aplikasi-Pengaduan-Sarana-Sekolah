@@ -1,98 +1,71 @@
 "use client";
+import { useState, useRef } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { Brand } from "@/components/ui/Brand";
-import { Popup } from "@/components/ui/Popup";
-const links = [
-  ["beranda", "Beranda"],
-  ["cara-kerja", "Cara kerja"],
-  ["kategori", "Kategori"],
-  ["faq", "FAQ"],
-];
-
-export function Navbar() {
-  const [open, setOpen] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const [compact, setCompact] = useState(false);
-  const [active, setActive] = useState("beranda");
-  useEffect(() => {
-    const sections = [...links.map(([id]) => id), "unduh"].map(
-      (id) => document.getElementById(id)!,
-    );
-    function update() {
-      setCompact(window.scrollY > 40);
-      const current = sections
-        .filter(
-          (section) =>
-            section.getBoundingClientRect().top <= window.innerHeight * 0.28,
-        )
-        .at(-1);
-      setActive(current?.id ?? "beranda");
-    }
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-  const admin = process.env.NEXT_PUBLIC_ADMIN_URL;
+import { Brand } from "../ui/Brand";
+export function Header() {
+  const [open, set] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+  const login = useRef<HTMLDialogElement>(null);
   return (
     <header
-      className={compact ? "compact" : ""}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
       onKeyDown={(e) => {
         if (open && e.key === "Escape") {
-          setOpen(false);
-          toggle.current?.focus();
+          set(false);
+          menu.current?.focus();
         }
       }}
     >
-      <div
-        className="wrap bar"
-        onClick={(e) => {
-          if ((e.target as Element).closest("a,.admin")) setOpen(false);
-        }}
-      >
-        <a href="#beranda" aria-label="Facilink, beranda">
-          <Brand />
-        </a>
+      <div className="wrap bar">
+        <Brand />
         <button
-          ref={toggle}
-          className="toggle"
-          aria-controls="menu"
+          className="menu"
+          ref={menu}
+          aria-label="Menu"
+          aria-controls="main-menu"
           aria-expanded={open}
-          aria-label={open ? "Tutup menu" : "Buka menu"}
-          onClick={() => setOpen(!open)}
+          onClick={() => set(!open)}
         >
           {open ? <X /> : <Menu />}
         </button>
         <nav
-          id="menu"
-          aria-label="Navigasi utama"
+          id="main-menu"
           className={open ? "open" : ""}
+          onClick={() => set(false)}
         >
-          {links.map(([id, label]) => (
-            <a
-              key={id}
-              href={"#" + id}
-              aria-current={active === id ? "location" : undefined}
-            >
-              {label}
+          <a href="#cara">Cara lapor</a>
+
+          <a href="#pantau">Pantau</a>
+
+          {process.env.NEXT_PUBLIC_ADMIN_URL ? (
+            <a className="btn" href={process.env.NEXT_PUBLIC_ADMIN_URL}>
+              Masuk <ArrowUpRight />
             </a>
-          ))}
+          ) : (
+            <button
+              className="btn"
+              onClick={() => {
+                set(false);
+                login.current?.showModal();
+              }}
+            >
+              Masuk <ArrowUpRight />
+            </button>
+          )}
         </nav>
-        {admin ? (
-          <a className="admin" href={admin}>
-            Masuk Admin <ArrowUpRight />
-          </a>
-        ) : (
-          <Popup label="Masuk Admin" admin>
-            <p>
-              Portal admin belum tersedia. Hubungi pengelola fasilitas sekolah
-              atau kampus untuk mendapatkan akses.
-            </p>
-          </Popup>
-        )}
+        <dialog
+          onClose={() => menu.current?.focus()}
+          ref={login}
+          aria-label="Masuk"
+        >
+          <button
+            className="close"
+            aria-label="Tutup"
+            onClick={() => login.current?.close()}
+          >
+            <X />
+          </button>
+          <h3>Masuk</h3>Portal sekolah belum tersedia.
+        </dialog>
       </div>
     </header>
   );

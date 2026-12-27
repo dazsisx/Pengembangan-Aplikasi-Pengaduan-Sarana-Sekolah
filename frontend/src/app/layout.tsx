@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/playfair-display/wght-italic.css";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/plus-jakarta-sans";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Facilink — Pengaduan Fasilitas Sekolah dan Kampus",
+  title: "FaciLink — Pengaduan Fasilitas Sekolah",
   description:
-    "Laporkan kerusakan fasilitas sekolah atau kampus dan pantau perbaikannya lewat Facilink.",
+    "Laporkan kerusakan fasilitas sekolah dan pantau perbaikannya lewat FaciLink.",
 };
 
 export default function RootLayout({
