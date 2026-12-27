@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
@@ -12,6 +13,7 @@ async function Account({ role }: { role: Role }) {
   const token = (await cookies()).get(sessionName(role))?.value;
   if (token) {
     const user = await profile(token, role).catch(() => undefined);
+    if (user && role === "siswa") redirect("/siswa");
     if (user !== null)
       return (
         <form className="authCard" action={logout.bind(null, role)}>

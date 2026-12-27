@@ -36,7 +36,7 @@ export async function login(role: Role, _previous: string, data: FormData) {
   } catch {
     return unavailable;
   }
-  redirect(role === "admin" ? "/admin" : "/login");
+  redirect(role === "admin" ? "/admin" : "/siswa");
 }
 export async function logout(role: Role) {
   (await cookies()).delete(sessionName(role));
