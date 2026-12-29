@@ -17,7 +17,7 @@ import {
 } from "./ui";
 import { Location, TextFields, Upload } from "./Create";
 
-export function Reports({ arg, go, version, rooms, categories }) {
+export function Reports({ arg, go, version, rooms }) {
   const [filters, set] = useState({ status: arg || "" }),
     [page, pageTo] = useState(1);
   const { data, error } = useResource(
@@ -57,13 +57,6 @@ export function Reports({ arg, go, version, rooms, categories }) {
           </label>
         ))}
         <Select
-          label="Kategori"
-          optional
-          items={categories}
-          value={filters.kategori_id}
-          onChange={(v) => change("kategori_id", v)}
-        />
-        <Select
           optional
           label="Lokasi"
           items={rooms}
@@ -91,7 +84,7 @@ export function Reports({ arg, go, version, rooms, categories }) {
                   <Status value={r.status} />
                 </div>
                 <h3>{r.judul}</h3>
-                {r.kategori} • {r.lokasi}
+                {r.lokasi}
                 <span>
                   {date(r.dibuat)} • {r.dukungan} dukungan
                 </span>
@@ -293,7 +286,7 @@ export function Detail(props) {
         </div>
         <h2>{r.judul}</h2>
         <p>{r.deskripsi}</p>
-        {r.kategori} • {r.lokasi} • {date(r.dibuat, true)}
+        {r.lokasi} • {date(r.dibuat, true)}
         <Progress status={r.status} />
         <Photos urls={r.foto} />
       </section>
@@ -320,8 +313,8 @@ export function Detail(props) {
             <form className="k stack" onSubmit={save}>
               <TextFields values={edit} set={set} />
               <Location {...props} values={edit} set={set} />
-              Foto awal belum bisa diganti. Mengubah kategori atau lokasi akan
-              menghapus dukungan.
+              Foto awal belum bisa diganti. Mengubah lokasi akan menghapus
+              dukungan.
               <button className="gold">Simpan perubahan</button>
             </form>
           )}

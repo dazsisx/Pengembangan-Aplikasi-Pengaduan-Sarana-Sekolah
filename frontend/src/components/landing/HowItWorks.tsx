@@ -9,7 +9,7 @@ const steps = [
   [
     "Kirim",
     "Kirim laporan.",
-    "Pilih lokasi dan kategori, jelaskan kerusakannya, lalu periksa kembali sebelum mengirim.",
+    "Pilih lokasi, jelaskan kerusakannya, lalu periksa kembali sebelum mengirim.",
   ],
   [
     "Ditangani",

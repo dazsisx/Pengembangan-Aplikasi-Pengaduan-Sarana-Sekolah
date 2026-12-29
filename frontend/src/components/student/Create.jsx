@@ -76,7 +76,7 @@ export function Upload({ files, set, tell, required = false }) {
     </>
   );
 }
-export function Location({ rooms, categories, values: v, set }) {
+export function Location({ rooms, values: v, set }) {
   function choices(key, display, list) {
     return Array.from(
       new Map(
@@ -134,40 +134,44 @@ export function Location({ rooms, categories, values: v, set }) {
           value={v.lokasi_id}
           onChange={(id) => choose(rooms.find((r) => String(r.id) === id))}
         />
-        <Select
-          label="Kategori"
-          items={categories}
-          value={v.kategori_id}
-          onChange={(kategori_id) => set({ ...v, kategori_id })}
-        />
       </div>
     </>
   );
 }
-export function TextFields({ values: v, set }) {
+function Title({ values: v, set }) {
+  return (
+    <label>
+      Judul laporan
+      <input
+        required
+        maxLength={120}
+        value={v.judul}
+        onChange={(e) => set({ ...v, judul: e.target.value })}
+      />
+    </label>
+  );
+}
+function Description({ values: v, set }) {
+  return (
+    <label>
+      Deskripsi kerusakan
+      <textarea
+        required
+        placeholder="Contoh: AC di dekat papan tulis menyala, tetapi tidak dingin sejak pagi."
+        rows={5}
+        maxLength={3000}
+        value={v.deskripsi}
+        onChange={(e) => set({ ...v, deskripsi: e.target.value })}
+      />
+      <small>{v.deskripsi.length}/3000</small>
+    </label>
+  );
+}
+export function TextFields(props) {
   return (
     <>
-      <label>
-        Judul laporan
-        <input
-          required
-          maxLength={120}
-          value={v.judul}
-          onChange={(e) => set({ ...v, judul: e.target.value })}
-        />
-      </label>
-      <label>
-        Deskripsi kerusakan
-        <textarea
-          required
-          placeholder="Contoh: AC di dekat papan tulis menyala, tetapi tidak dingin sejak pagi."
-          rows={5}
-          maxLength={3000}
-          value={v.deskripsi}
-          onChange={(e) => set({ ...v, deskripsi: e.target.value })}
-        />
-        <small>{v.deskripsi.length}/3000</small>
-      </label>
+      <Title {...props} />
+      <Description {...props} />
     </>
   );
 }
@@ -187,9 +191,7 @@ function Similar({ values: v, version, run, next, back }) {
             <div className="line" key={r.id}>
               <div>
                 <strong>{number(r)}</strong>
-                <p>
-                  {r.kategori} • {r.lokasi}
-                </p>
+                <p>{r.lokasi}</p>
                 <Status value={r.status} /> {r.dukungan} siswa mendukung
               </div>
               <button
@@ -213,8 +215,8 @@ function Similar({ values: v, version, run, next, back }) {
         </>
       ) : (
         <>
-          <h2>Tidak ada laporan serupa</h2>Belum ada yang melaporkan kategori
-          ini di lokasi tersebut.
+          <h2>Tidak ada laporan serupa</h2>Kamu bisa melanjutkan laporan di
+          lokasi ini.
         </>
       )}
       <div className="row between">
@@ -308,11 +310,27 @@ export default function Create(props) {
           className="k stack"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!values.deskripsi.trim())
+              return tell("Isi deskripsi kerusakan terlebih dahulu.");
+            // Existing reports and the similarity API require a category ID.
+            const fallback = props.categories.find(
+              (c) => c.nama.trim().toLowerCase() === "lainnya",
+            );
+            if (!fallback)
+              return tell(
+                "Kategori internal Lainnya belum tersedia. Hubungi admin sekolah.",
+              );
+            set({
+              ...values,
+              kategori_id: fallback.id,
+              deskripsi: values.deskripsi.trim(),
+            });
             move(2);
           }}
         >
-          <h2>Lokasi dan kategori kerusakan</h2>
+          <h2>Lokasi dan deskripsi kerusakan</h2>
           <Location {...props} values={values} set={updateFields} />
+          <Description values={values} set={set} />
           <button className="gold">Lanjut</button>
         </form>
       ) : step === 2 ? (
@@ -324,8 +342,13 @@ export default function Create(props) {
         />
       ) : (
         <form className="k stack" onSubmit={submit}>
-          <h2>Ceritakan kerusakannya</h2>
-          <TextFields values={values} set={set} />
+          <h2>Judul dan foto laporan</h2>
+          <Title values={values} set={set} />
+          <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            <strong>Deskripsi kerusakan</strong>
+            <br />
+            {values.deskripsi}
+          </p>
           <Upload files={files} set={upload} tell={tell} />
           <div className="row between">
             <button type="button" onClick={() => move(2)}>
