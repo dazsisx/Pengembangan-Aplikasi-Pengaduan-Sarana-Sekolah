@@ -1,3 +1,4 @@
+import { suggestTitle } from "./title.mjs";
 import Denah from "../denah/Denah";
 import { useState, useEffect } from "react";
 import Image from "next/image";
@@ -231,7 +232,6 @@ function Similar({ values: v, version, run, next, back }) {
 export default function Create(props) {
   const [step, move] = useState(1),
     [values, set] = useState({
-      judul: "",
       deskripsi: "",
       gedung_id: props.arg?.gedung_id,
       lantai_id: props.arg?.lantai_id,
@@ -240,6 +240,26 @@ export default function Create(props) {
     [files, upload] = useState([]),
     [result, finish] = useState(null);
   const { go, run, tell } = props;
+  const [customTitle, editTitle] = useState(null);
+  const title = customTitle ?? suggestTitle(values.deskripsi);
+  const titleField = (
+    <>
+      <Title values={{ judul: title }} set={({ judul }) => editTitle(judul)} />
+      {customTitle === null ? (
+        <small>Judul otomatis dari deskripsi. Kamu bisa mengubahnya.</small>
+      ) : (
+        <button type="button" onClick={() => editTitle(null)}>
+          Gunakan judul otomatis
+        </button>
+      )}
+    </>
+  );
+  const photoField = (
+    <>
+      <strong>Foto kerusakan</strong>
+      <Upload files={files} set={upload} tell={tell} />
+    </>
+  );
   const [mapCode, focusMap] = useState(props.arg?.kode_objek || "");
   function selectLocation(r, key) {
     focusMap(key);
@@ -261,7 +281,9 @@ export default function Create(props) {
   function submit(e) {
     e.preventDefault();
     const form = new FormData();
-    for (const key of ["judul", "deskripsi", "lokasi_id", "kategori_id"])
+    if (!title.trim()) return tell("Isi judul laporan.");
+    form.set("judul", title.trim());
+    for (const key of ["deskripsi", "lokasi_id", "kategori_id"])
       form.set(key, values[key]);
     files.forEach((f) => form.append("foto", f));
     run(() => api("laporan", "POST", form), finish);
@@ -331,6 +353,8 @@ export default function Create(props) {
           <h2>Lokasi dan deskripsi kerusakan</h2>
           <Location {...props} values={values} set={updateFields} />
           <Description values={values} set={set} />
+          {titleField}
+          {photoField}
           <button className="gold">Lanjut</button>
         </form>
       ) : step === 2 ? (
@@ -342,14 +366,14 @@ export default function Create(props) {
         />
       ) : (
         <form className="k stack" onSubmit={submit}>
-          <h2>Judul dan foto laporan</h2>
-          <Title values={values} set={set} />
+          <h2>Periksa laporan</h2>
+          {titleField}
           <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
             <strong>Deskripsi kerusakan</strong>
             <br />
             {values.deskripsi}
           </p>
-          <Upload files={files} set={upload} tell={tell} />
+          {photoField}
           <div className="row between">
             <button type="button" onClick={() => move(2)}>
               Kembali
