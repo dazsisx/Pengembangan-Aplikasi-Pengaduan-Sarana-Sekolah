@@ -10,7 +10,15 @@ import { Canvas, events, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Mesh, Vector3, Box3, Plane, MathUtils, PCFShadowMap } from "three";
+import {
+  BufferGeometry,
+  Mesh,
+  Vector3,
+  Box3,
+  Plane,
+  MathUtils,
+  PCFShadowMap,
+} from "three";
 import { items, initial } from "./catalog.json";
 import { statusColor } from "./status";
 import s from "./map.module.css";
@@ -112,7 +120,7 @@ function prepare(scene) {
   });
   return scene;
 }
-function usePackages(paths) {
+function usePackages(paths, initialize = prepare) {
   const [state, update] = useState({});
   useEffect(() => {
     let alive = true;
@@ -128,7 +136,7 @@ function usePackages(paths) {
         if (!response.ok) throw Error(path);
         const gltf = await loader.parseAsync(await response.arrayBuffer(), "");
         if (!alive) return release(gltf.scene);
-        models[index] = prepare(gltf.scene);
+        models[index] = initialize(gltf.scene);
         done++;
         update({ paths, done, models: done === paths.length ? models : null });
       }),
@@ -143,8 +151,51 @@ function usePackages(paths) {
       controller.abort();
       models.forEach(release);
     };
-  }, [paths]);
+  }, [paths, initialize]);
   return paths === state.paths ? state : {};
+}
+
+const previews = ["classrooms.glb"];
+function preparePreviews(scene) {
+  scene.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    // Keep per-room draw ranges independent while sharing the GPU buffers.
+    const source = mesh.geometry;
+    const geometry = new BufferGeometry();
+    geometry.setIndex(source.index);
+    for (const [name, attr] of Object.entries(source.attributes))
+      geometry.setAttribute(name, attr);
+    geometry.setDrawRange(0, mesh.userData.farCount);
+    mesh.geometry = geometry;
+    mesh.userData.pick = mesh.userData.room;
+    mesh.receiveShadow = true;
+    mesh.updateMatrix();
+    mesh.matrixAutoUpdate = false;
+  });
+  return scene;
+}
+function Classrooms({ floor, loadedRoom }) {
+  const { models } = usePackages(previews, preparePreviews);
+  const preview = useRef(null);
+  useFrame(({ camera }) => {
+    preview.current?.traverse((mesh) => {
+      if (!mesh.isMesh) return;
+      const { room, farCount } = mesh.userData;
+      mesh.visible =
+        room !== loadedRoom && (!floor || items[room].floor <= floor);
+      if (!mesh.visible) return;
+      const geometry = mesh.geometry;
+      // Hysteresis prevents detail flicker near the transition distance.
+      const threshold = geometry.drawRange.count === farCount ? 22 : 26;
+      const near =
+        camera.position.distanceToSquared(mesh.position) <
+        threshold * threshold;
+      geometry.setDrawRange(0, near ? geometry.index.count : farCount);
+    });
+  });
+  return models ? (
+    <primitive ref={preview} object={models[0]} dispose={null} />
+  ) : null;
 }
 
 function World({ models, code, reset, pick, over, hover, locations }) {
@@ -326,6 +377,10 @@ function World({ models, code, reset, pick, over, hover, locations }) {
         onPointerMove={(e) => over(hit(e) || "")}
         onPointerLeave={() => over("")}
       >
+        <Classrooms
+          floor={floor}
+          loadedRoom={models.length > initial.length ? items[code]?.room : null}
+        />
         {visible.map((model) => (
           <primitive key={model.uuid} object={model} />
         ))}
