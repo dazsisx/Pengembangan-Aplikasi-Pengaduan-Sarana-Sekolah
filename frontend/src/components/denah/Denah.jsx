@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useRef, useState, useMemo } from "react";
 import { Maximize, RotateCcw, Search, MapPin } from "lucide-react";
+import { routeTo } from "./route.mjs";
 import { items } from "./catalog.json";
 import { statusColor } from "./status";
 import s from "./map.module.css";
@@ -11,13 +12,14 @@ const Scene = dynamic(() => import("./Scene"), {
   loading: () => <span className={s.notice}>Menyiapkan denah…</span>,
 });
 const codes = Object.keys(items);
-export default function Denah({ locations, report, inspect }) {
+export default function Denah({ locations, selected, onSelect, inspect }) {
   const root = useRef(null);
-  const [code, set] = useState(""),
+  const [localCode, set] = useState(""),
     [search, find] = useState(""),
     [reset, restart] = useState(0),
     [hover, over] = useState(""),
     [wide, expand] = useState(false);
+  const code = selected ?? localCode;
   const current = items[code],
     floor = current?.floor || 0,
     room = current?.room;
@@ -30,6 +32,7 @@ export default function Denah({ locations, report, inspect }) {
     set(key);
     over("");
     find("");
+    onSelect?.(byCode.get(key), key);
     inspect?.(byCode.get(key) || null);
     restart((v) => v + 1);
   }
@@ -121,8 +124,20 @@ export default function Denah({ locations, report, inspect }) {
                       {record.aktif} laporan aktif · Detail di bawah denah
                     </p>
                   ) : (
-                    <button className={s.cta} onClick={() => report(record)}>
-                      Laporkan Kerusakan
+                    <button
+                      className={s.cta}
+                      onClick={async () => {
+                        if (document.fullscreenElement)
+                          await document.exitFullscreen();
+                        expand(false);
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector("#lokasi-laporan")
+                            ?.scrollIntoView({ block: "center" }),
+                        );
+                      }}
+                    >
+                      Lanjut ke formulir
                     </button>
                   )}
                 </>
@@ -156,5 +171,35 @@ export default function Denah({ locations, report, inspect }) {
         </div>
       )}
     </div>
+  );
+}
+
+function ignore() {}
+export function ReportRoute({ location }) {
+  const [reset, restart] = useState(0);
+  const item = items[location?.kode_objek];
+  const code = item?.room || location?.kode_objek;
+  const route = useMemo(() => (items[code] ? routeTo(code) : null), [code]);
+  if (!route) return <p>Lokasi ini belum terhubung ke denah.</p>;
+  const dest = items[code];
+  return (
+    <section className={s.map}>
+      <div className={s.bar}>
+        <strong>
+          <MapPin size={17} /> {dest.name} ·{" "}
+          {dest.floor ? "Lantai " + dest.floor : "Area luar"}
+        </strong>
+        <button onClick={() => restart((v) => v + 1)}>Reset kamera</button>
+      </div>
+      <div className={s.stage} style={{ height: "clamp(300px, 46vh, 500px)" }}>
+        <Scene {...{ code, route, reset }} pick={ignore} over={ignore} />
+      </div>
+      <div className={s.legend}>
+        <i style={{ background: "#1261db" }} />
+        Ruang FaciLink → {route.via} → <i style={{ background: "#e23739" }} />
+        {dest.name}
+        {route.distance > 0 && <span>· ±{Math.round(route.distance)} m</span>}
+      </div>
+    </section>
   );
 }

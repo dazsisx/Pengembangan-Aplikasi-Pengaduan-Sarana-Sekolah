@@ -1,3 +1,4 @@
+import Denah from "../denah/Denah";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { api, useResource, Loading, Select, Status, number } from "./ui";
@@ -156,9 +157,10 @@ export function TextFields({ values: v, set }) {
         />
       </label>
       <label>
-        Deskripsi
+        Deskripsi kerusakan
         <textarea
           required
+          placeholder="Contoh: AC di dekat papan tulis menyala, tetapi tidak dingin sejak pagi."
           rows={5}
           maxLength={3000}
           value={v.deskripsi}
@@ -236,6 +238,24 @@ export default function Create(props) {
     [files, upload] = useState([]),
     [result, finish] = useState(null);
   const { go, run, tell } = props;
+  const [mapCode, focusMap] = useState(props.arg?.kode_objek || "");
+  function selectLocation(r, key) {
+    focusMap(key);
+    set((v) => ({
+      ...v,
+      gedung_id: r?.gedung_id || "",
+      lantai_id: r?.lantai_id || "",
+      lokasi_id: r?.id || "",
+    }));
+  }
+  function updateFields(next) {
+    if (next.lokasi_id !== values.lokasi_id)
+      focusMap(
+        props.rooms.find((r) => String(r.id) === String(next.lokasi_id))
+          ?.kode_objek || "",
+      );
+    set(next);
+  }
   function submit(e) {
     e.preventDefault();
     const form = new FormData();
@@ -260,7 +280,7 @@ export default function Create(props) {
       </section>
     );
   return (
-    <div className="stack narrow">
+    <div className={step === 1 ? "stack" : "stack narrow"}>
       <div className="steps">
         {["1. Lokasi", "2. Cek serupa", "3. Detail"].map((s, i) => (
           <strong key={s} className={step > i ? "on" : ""}>
@@ -268,16 +288,31 @@ export default function Create(props) {
           </strong>
         ))}
       </div>
+      {step === 1 && (
+        <>
+          <h2>Pilih lokasi kerusakan</h2>
+          <p>
+            Klik ruangan atau fasilitas di denah, atau pilih lokasi lewat
+            formulir di bawah.
+          </p>
+          <Denah
+            locations={props.rooms}
+            selected={mapCode}
+            onSelect={selectLocation}
+          />
+        </>
+      )}
       {step === 1 ? (
         <form
+          id="lokasi-laporan"
           className="k stack"
           onSubmit={(e) => {
             e.preventDefault();
             move(2);
           }}
         >
-          <h2>Di mana, dan apa jenisnya?</h2>
-          <Location {...props} values={values} set={set} />
+          <h2>Lokasi dan kategori kerusakan</h2>
+          <Location {...props} values={values} set={updateFields} />
           <button className="gold">Lanjut</button>
         </form>
       ) : step === 2 ? (

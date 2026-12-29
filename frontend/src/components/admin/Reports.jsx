@@ -1,4 +1,4 @@
-import Denah from "../denah/Denah";
+import Denah, { ReportRoute } from "../denah/Denah";
 import { useState } from "react";
 import {
   Badge,
@@ -332,6 +332,7 @@ function Photos({ urls = [] }) {
     : "Belum ada foto.";
 }
 export function Detail({ arg: id, run, go, version }) {
+  const map = useData("peta", version);
   const path = "laporan/" + id;
   const { data: r, error } = useData(path, version);
   const staff = useOptions("petugas", version);
@@ -376,6 +377,15 @@ export function Detail({ arg: id, run, go, version }) {
       <button style={{ alignSelf: "start" }} onClick={() => go("Laporan")}>
         Kembali ke laporan
       </button>
+      {map.data ? (
+        <ReportRoute
+          location={map.data.find(
+            (row) => String(row.id) === String(r.lokasi_id),
+          )}
+        />
+      ) : (
+        <Loading error={map.error} />
+      )}
       <div className="split detail">
         <div className="stack">
           <section className="k">

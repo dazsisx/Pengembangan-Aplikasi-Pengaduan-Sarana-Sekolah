@@ -16,9 +16,7 @@ import { levels, badges, Hello, Level, Medal } from "./Artwork";
 import { Reports, Detail } from "./Reports";
 import Create from "./Create";
 
-import Denah from "../denah/Denah";
-
-const navigation = ["Beranda", "Denah", "Laporan Saya", "Pencapaian"];
+const navigation = ["Beranda", "Laporan Saya", "Pencapaian"];
 export default function Portal({ user, logout }) {
   const [{ view, arg, key }, set] = useState({ view: "Beranda", key: 0 });
   const [version, refresh] = useState(0),
@@ -105,9 +103,7 @@ export default function Portal({ user, logout }) {
         {(rooms.error || categories.error) && (
           <Loading error={rooms.error || categories.error} />
         )}
-        {view === "Denah" ? (
-          <Denah locations={props.rooms} report={(r) => go("Buat", r)} />
-        ) : view === "Buat" ? (
+        {view === "Buat" ? (
           <Create {...props} />
         ) : view === "Laporan Saya" ? (
           <Reports {...props} />

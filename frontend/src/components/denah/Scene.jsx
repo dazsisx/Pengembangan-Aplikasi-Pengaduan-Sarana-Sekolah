@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { Canvas, events, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { Line, OrbitControls } from "@react-three/drei";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
@@ -85,7 +85,9 @@ function release(scene) {
 async function updateSchoolSign(scene) {
   const book = scene.getObjectByName("FL_Ornamen_Buku_Pendidikan");
   if (!book) return;
-  const map = await new TextureLoader().loadAsync("/icon.png").catch(() => null);
+  const map = await new TextureLoader()
+    .loadAsync("/icon.png")
+    .catch(() => null);
   if (!map) return;
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 4;
@@ -99,7 +101,6 @@ async function updateSchoolSign(scene) {
   book.removeFromParent();
   scene.add(logo);
 }
-
 
 function prepare(scene) {
   const shared = new Map(),
@@ -224,7 +225,7 @@ function Classrooms({ floor, loadedRoom }) {
   ) : null;
 }
 
-function World({ models, code, reset, pick, over, hover, locations }) {
+function World({ route, models, code, reset, pick, over, hover, locations }) {
   const sun = useRef();
   const controls = useRef(),
     goal = useRef();
@@ -268,6 +269,10 @@ function World({ models, code, reset, pick, over, hover, locations }) {
             : null;
         const key = o.userData.pick;
         if (!key) return;
+        if (route && key === code) {
+          o.material.emissive.set("#ff162b").multiplyScalar(1.35);
+          return;
+        }
         const color =
           key === hover
             ? "#2089dc"
@@ -281,7 +286,7 @@ function World({ models, code, reset, pick, over, hover, locations }) {
         else o.material.emissive.copy(o.userData.base);
       });
     invalidate();
-  }, [visible, models, cut, floor, hover, code, locations, invalidate]);
+  }, [visible, models, cut, floor, hover, code, locations, route, invalidate]);
 
   useLayoutEffect(() => {
     const box = new Box3();
@@ -293,13 +298,16 @@ function World({ models, code, reset, pick, over, hover, locations }) {
           if (o.isMesh && o.userData.pick === code) box.expandByObject(o);
         });
     }
+    if (route)
+      for (const point of route.points)
+        box.expandByPoint(new Vector3(...point));
     if (box.isEmpty()) box.setFromObject(visible[0]);
     const target = box.getCenter(new Vector3()),
       dim = box.getSize(new Vector3());
     const slope = Math.tan(MathUtils.degToRad(camera.fov / 2));
     const direction = new Vector3(
       code ? 0.16 : 0.56,
-      code ? 1.85 : 0.84,
+      route ? 2.7 : code ? 1.85 : 0.84,
       1,
     ).normalize();
     const distance = Math.max(
@@ -321,7 +329,7 @@ function World({ models, code, reset, pick, over, hover, locations }) {
     }
     goal.current = { position, target };
     invalidate();
-  }, [code, visible, reset, size, camera, invalidate]);
+  }, [code, visible, reset, size, camera, invalidate, route]);
 
   useFrame((_, dt) => {
     const dest = goal.current;
@@ -364,6 +372,40 @@ function World({ models, code, reset, pick, over, hover, locations }) {
         shadow-normalBias={0.085}
         shadow-radius={0.75}
       />
+      {route && (
+        <>
+          {route.points.length > 1 && (
+            <Line
+              points={route.points}
+              color="#1261db"
+              lineWidth={5}
+              transparent
+              depthTest={false}
+              depthWrite={false}
+              renderOrder={10}
+              toneMapped={false}
+              raycast={skipRaycast}
+            />
+          )}
+          {[route.points[0], route.points.at(-1)].map((point, i) => (
+            <mesh
+              key={i}
+              position={point}
+              renderOrder={11 + i}
+              raycast={skipRaycast}
+            >
+              <sphereGeometry args={[0.42, 16, 12]} />
+              <meshBasicMaterial
+                color={i ? "#e23739" : "#1261db"}
+                transparent
+                depthTest={false}
+                depthWrite={false}
+                toneMapped={false}
+              />
+            </mesh>
+          ))}
+        </>
+      )}
       <OrbitControls
         ref={controls}
         makeDefault
