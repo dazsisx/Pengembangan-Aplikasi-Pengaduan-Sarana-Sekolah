@@ -1,4 +1,4 @@
-import { SchoolLogo, Wordmark } from "../ui/Brand";
+import { SchoolLogo } from "../ui/Brand";
 import { school } from "./examples";
 
 export function Footer() {
@@ -8,7 +8,7 @@ export function Footer() {
         <div className="footerColumns">
           <div>
             <a className="footerBrand" href="#atas">
-              <Wordmark />
+              FaciLink
             </a>
             <p>
               Tempat warga sekolah melaporkan sarana yang rusak dan memantau

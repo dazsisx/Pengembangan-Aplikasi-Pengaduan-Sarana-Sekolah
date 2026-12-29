@@ -149,14 +149,14 @@ export async function sendReport(res, rows, format, school) {
     ? 'Jl. Lentera Teknologi No. 27, RT 005/RW 008, Duren Sawit, Jakarta Timur 13440'
     : '');
   function start() {
-    const heading = { width: 620, height: 20, ellipsis: true };
-    doc.image(import.meta.dirname + '/lentera-karya.png', 22, 18, { width: 45 });
+    const heading = { width: 590, height: 20, ellipsis: true };
+    doc.image(import.meta.dirname + '/lentera-karya.png', 22, 19, { width: 72 });
     doc.fillColor('#102748').font('Helvetica-Bold').fontSize(15)
-      .text(schoolName, 80, 20, heading);
+      .text(schoolName, 106, 20, heading);
     doc.font('Helvetica').fontSize(9)
-      .text(address, 80, 39, { ...heading, height: 11 });
+      .text(address, 106, 39, { ...heading, height: 11 });
     doc.font('Helvetica-Bold').fontSize(10)
-      .text('Rekap laporan fasilitas  /  FaciLink', 80, 55);
+      .text('Rekap laporan fasilitas  /  FaciLink', 106, 55);
     doc.fontSize(9).text('Halaman ' + ++page, 710, 55, { align: 'right', width: 106 });
     doc.moveTo(22, 75).lineTo(816, 75).stroke('#102748');
     doc.fillColor('black');

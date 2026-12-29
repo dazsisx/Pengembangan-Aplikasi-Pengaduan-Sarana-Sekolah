@@ -4,7 +4,7 @@ import styles from "./Brand.module.css";
 export function Wordmark() {
   return (
     <span className={styles.wordmark}>
-      <Image src="/icon.svg" width={43} height={43} alt="" unoptimized />
+      <SchoolLogo />
       FaciLink
     </span>
   );
@@ -22,10 +22,10 @@ export function SchoolLogo() {
   return (
     <Image
       className={styles.schoolLogo}
-      src="/lentera-karya.svg"
+      src="/icon.png"
       alt=""
-      width={50}
-      height={56}
+      width={72}
+      height={48}
       unoptimized
     />
   );

@@ -8,41 +8,20 @@
   letter-spacing: -0.04em;
   white-space: nowrap;
 }
-.wordmark img {
-  width: 1.3em;
-  height: 1.3em;
-  transform-origin: 60% 13%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .wordmark:hover img,
-  a:focus-visible > .wordmark img {
-    animation: ring 650ms ease-in-out;
-  }
-}
-@keyframes ring {
-  15% {
-    transform: rotate(-22deg);
-  }
-  33% {
-    transform: rotate(13deg);
-  }
-  51% {
-    transform: rotate(-11deg);
-  }
-  69% {
-    transform: rotate(6deg);
-  }
-  85% {
-    transform: rotate(-3deg);
-  }
-}
 
 .schoolLogo {
-  box-sizing: content-box;
   flex: none;
-  width: 40px;
+  width: 72px;
   height: auto;
-  padding: 6px 8px;
-  border-radius: 12px;
-  background: white;
+  transition: transform 180ms ease-out;
+}
+.wordmark .schoolLogo {
+  width: clamp(50px, 2.5em, 72px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .schoolLogo:hover,
+  .wordmark:hover .schoolLogo,
+  a:focus-visible .schoolLogo {
+    transform: translateY(-2px) scale(1.05);
+  }
 }
