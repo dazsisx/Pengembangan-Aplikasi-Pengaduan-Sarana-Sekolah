@@ -6,13 +6,50 @@ import {
   useRef,
   useState,
 } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, events, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { Vector3, Box3, Plane, MathUtils, PCFShadowMap } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { Mesh, Vector3, Box3, Plane, MathUtils, PCFShadowMap } from "three";
 import { items, initial } from "./catalog.json";
 import { statusColor } from "./status";
 import s from "./map.module.css";
+
+// OrbitControls handles drags and wheel directly. Skip the scene raycast
+// for these events, keeping pointer-down and click for selection.
+function mapEvents(store) {
+  const manager = events(store);
+  const move = manager.handlers.onPointerMove;
+  manager.handlers.onPointerMove = (e) => {
+    if (!e.buttons) move(e);
+  };
+  delete manager.handlers.onWheel;
+  return manager;
+}
+function skipRaycast() {}
+
+// Batch only static, opaque decoration within one GLB. Keeping packages
+// separate preserves floor visibility and independent interior disposal.
+function batchDecor(scene, batches) {
+  scene.updateMatrixWorld(true);
+  const inverse = scene.matrixWorld.clone().invert();
+  for (const parts of batches.values()) {
+    if (parts.length < 2) continue;
+    const geometry = mergeGeometries(
+      parts.map((part) =>
+        part.geometry
+          .clone()
+          .applyMatrix4(inverse.clone().multiply(part.matrixWorld)),
+      ),
+    );
+    if (!geometry) continue;
+    const mesh = new Mesh(geometry, parts[0].material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.raycast = skipRaycast;
+    scene.add(mesh);
+    for (const part of parts) part.removeFromParent();
+  }
+}
 
 function identity(node) {
   for (let o = node; o; o = o.parent) {
@@ -33,18 +70,45 @@ function release(scene) {
 }
 // GLBs contain no image textures. Each loaded package owns its resources.
 function prepare(scene) {
-  const shared = new Map();
+  const shared = new Map(),
+    batches = new Map();
+  scene.updateMatrixWorld(true);
   scene.traverse((o) => {
     if (!o.isMesh) return;
     const key = identity(o);
     o.castShadow = !o.material.transparent;
     o.receiveShadow = true;
-    if (!key) return;
+    if (!key) {
+      o.raycast = skipRaycast;
+      if (
+        o.children.length ||
+        o.material.transparent ||
+        o.material.transmission ||
+        o.isSkinnedMesh ||
+        o.isInstancedMesh ||
+        o.morphTargetInfluences ||
+        o.matrixWorld.determinant() <= 0
+      )
+        return;
+      const signature = [
+        o.material.uuid,
+        !!o.geometry.index,
+        ...Object.keys(o.geometry.attributes).sort(),
+      ].join(":");
+      if (!batches.has(signature)) batches.set(signature, []);
+      batches.get(signature).push(o);
+      return;
+    }
     const id = key + o.material.uuid;
     if (!shared.has(id)) shared.set(id, o.material.clone());
     o.material = shared.get(id);
     o.userData.pick = key;
     o.userData.base = o.material.emissive.clone();
+  });
+  batchDecor(scene, batches);
+  scene.traverse((o) => {
+    o.updateMatrix();
+    o.matrixAutoUpdate = false;
   });
   return scene;
 }
@@ -87,7 +151,28 @@ function World({ models, code, reset, pick, over, hover, locations }) {
   const sun = useRef();
   const controls = useRef(),
     goal = useRef();
-  const { camera, size, invalidate } = useThree();
+  const { camera, size, invalidate, setDpr, viewport } = useThree();
+  const restore = useRef(null);
+  const full = viewport.initialDpr;
+  useEffect(() => () => cancelAnimationFrame(restore.current), []);
+  // Wait for quiet frames as well as elapsed time so slow devices don't
+  // repeatedly resize the drawing buffer between consecutive orbit frames.
+  function moving() {
+    if (restore.current === null) setDpr(Math.min(1, full * 0.7));
+    cancelAnimationFrame(restore.current);
+    const until = performance.now() + 180;
+    let frames = 0;
+    function settle(now) {
+      if (++frames < 3 || now < until) {
+        restore.current = requestAnimationFrame(settle);
+        return;
+      }
+      restore.current = null;
+      setDpr(full);
+      invalidate();
+    }
+    restore.current = requestAnimationFrame(settle);
+  }
   const floor = items[code]?.floor || 0;
   const cut = floor ? floor * 4 : Infinity;
   const visible = useMemo(
@@ -224,6 +309,8 @@ function World({ models, code, reset, pick, over, hover, locations }) {
       <OrbitControls
         ref={controls}
         makeDefault
+        dampingFactor={0.14}
+        onChange={moving}
         minDistance={0.65}
         maxPolarAngle={Math.PI * 0.495}
         onStart={() => (goal.current = null)}
@@ -280,11 +367,16 @@ function Viewer(props) {
                 WebGL tidak tersedia. Gunakan daftar ruangan.
               </span>
             }
+            events={mapEvents}
             frameloop="demand"
             shadows={PCFShadowMap}
             dpr={[1, 1.5]}
             camera={{ fov: 42, near: 0.05, far: 1500 }}
-            gl={{ antialias: true, localClippingEnabled: true }}
+            gl={{
+              antialias: true,
+              localClippingEnabled: true,
+              powerPreference: "high-performance",
+            }}
           >
             <World {...props} models={models} />
           </Canvas>
