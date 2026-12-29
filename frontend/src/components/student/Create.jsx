@@ -226,7 +226,13 @@ function Similar({ values: v, version, run, next, back }) {
 }
 export default function Create(props) {
   const [step, move] = useState(1),
-    [values, set] = useState({ judul: "", deskripsi: "" }),
+    [values, set] = useState({
+      judul: "",
+      deskripsi: "",
+      gedung_id: props.arg?.gedung_id,
+      lantai_id: props.arg?.lantai_id,
+      lokasi_id: props.arg?.id,
+    }),
     [files, upload] = useState([]),
     [result, finish] = useState(null);
   const { go, run, tell } = props;

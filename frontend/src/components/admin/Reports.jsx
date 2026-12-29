@@ -1,3 +1,4 @@
+import Denah from "../denah/Denah";
 import { useState } from "react";
 import {
   Badge,
@@ -102,7 +103,7 @@ function Column({ status, go, filters, version }) {
 function MapView({ filters, go, version }) {
   const { data, error } = useData("peta?" + query(filters), version);
   const [selected, set] = useState(null);
-  const room = selected || data?.[0];
+  const room = selected && data?.find((r) => r.id === selected.id);
   const [page, paginate] = useState(1);
   const reports = useData(
     room && "laporan?lokasi_id=" + room.id + "&page=" + page,
@@ -110,51 +111,54 @@ function MapView({ filters, go, version }) {
   );
   if (!data) return <Loading error={error} />;
   return (
-    <div className="split">
-      <section className="k">
-        <p>Pratinjau denah. Pilih ruangan untuk melihat laporan.</p>
+    <>
+      <Denah
+        locations={data}
+        inspect={(r) => {
+          set(r);
+          paginate(1);
+        }}
+      />
+      <details>
+        <summary>Semua lokasi hasil filter ({data.length})</summary>
         <div className="grid">
-          {!data.length && "Ruangan tidak ditemukan."}
           {data.map((r) => (
             <button
               key={r.id}
-              aria-pressed={room?.id === r.id}
               onClick={() => {
                 set(r);
                 paginate(1);
               }}
             >
-              {r.nama}
-              <br />
-              {r.gedung} {r.lantai}
-              <br />
-              {r.darurat && <Badge value="darurat" />} {r.aktif} aktif
+              {r.nama} · {r.aktif} aktif {r.darurat && " · Darurat"}
             </button>
           ))}
         </div>
-      </section>
-      <section className="k">
-        <h2>{room?.nama || "Ruangan"}</h2>
-        {room &&
-          (!reports.data ? (
-            <Loading error={reports.error} />
-          ) : reports.data.length ? (
-            reports.data.map((r) => (
-              <button
-                className="line"
-                key={r.id}
-                onClick={() => go("Detail", r.id)}
-              >
-                {r.judul}
-                <Badge value={r.status} />
-              </button>
-            ))
-          ) : (
-            "Tidak ada laporan."
-          ))}
-        <Pager page={page} set={paginate} rows={reports.data} />
-      </section>
-    </div>
+      </details>
+      {room && (
+        <section className="k">
+          <h2>{room?.nama || "Ruangan"}</h2>
+          {room &&
+            (!reports.data ? (
+              <Loading error={reports.error} />
+            ) : reports.data.length ? (
+              reports.data.map((r) => (
+                <button
+                  className="line"
+                  key={r.id}
+                  onClick={() => go("Detail", r.id)}
+                >
+                  {r.judul}
+                  <Badge value={r.status} />
+                </button>
+              ))
+            ) : (
+              "Tidak ada laporan."
+            ))}
+          <Pager page={page} set={paginate} rows={reports.data} />
+        </section>
+      )}
+    </>
   );
 }
 export default function Reports({ arg = {}, go, view, version }) {

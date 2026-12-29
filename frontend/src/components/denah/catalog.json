@@ -1,0 +1,1375 @@
+{
+  "initial": [
+    "models/exterior/campus.glb",
+    "models/shared/structure.glb",
+    "models/shared/roof.glb",
+    "models/floors/floor-1.glb",
+    "models/floors/floor-2.glb",
+    "models/floors/floor-3.glb"
+  ],
+  "items": {
+    "GERBANG_UTAMA": {
+      "name": "GERBANG UTAMA",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "PAPAN_NAMA_SEKOLAH": {
+      "name": "PAPAN NAMA SEKOLAH",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "CCTV_GERBANG_01": {
+      "name": "CCTV GERBANG 01",
+      "floor": 1,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "CCTV_GERBANG_04": {
+      "name": "CCTV GERBANG 04",
+      "floor": 1,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "LAPANGAN": {
+      "name": "LAPANGAN",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "PARKIRAN": {
+      "name": "PARKIRAN",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "CCTV_PARKIRAN_01": {
+      "name": "CCTV PARKIRAN 01",
+      "floor": 1,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "CCTV_PARKIRAN_04": {
+      "name": "CCTV PARKIRAN 04",
+      "floor": 1,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "PARKIR_GURU": {
+      "name": "PARKIR GURU",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "PARKIR_GURU_KANOPI": {
+      "name": "PARKIR GURU KANOPI",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "MASJID": {
+      "name": "MASJID",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "MASJID_AC_1": {
+      "name": "MASJID AC 1",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "MASJID_AC_2": {
+      "name": "MASJID AC 2",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "MASJID_KANOPI": {
+      "name": "MASJID KANOPI",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "CCTV_MASJID_AKSES_01": {
+      "name": "CCTV MASJID AKSES 01",
+      "floor": 1,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "MASJID_MENARA_02": {
+      "name": "MASJID MENARA 02",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "MASJID_MENARA_04": {
+      "name": "MASJID MENARA 04",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRA": {
+      "name": "WUDU PUTRA",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRA_KERAN_1": {
+      "name": "WUDU PUTRA KERAN 1",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRA_KERAN_2": {
+      "name": "WUDU PUTRA KERAN 2",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRA_KERAN_3": {
+      "name": "WUDU PUTRA KERAN 3",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRA_KERAN_4": {
+      "name": "WUDU PUTRA KERAN 4",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRA_KERAN_5": {
+      "name": "WUDU PUTRA KERAN 5",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRI": {
+      "name": "WUDU PUTRI",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRI_KERAN_1": {
+      "name": "WUDU PUTRI KERAN 1",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRI_KERAN_2": {
+      "name": "WUDU PUTRI KERAN 2",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRI_KERAN_3": {
+      "name": "WUDU PUTRI KERAN 3",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRI_KERAN_4": {
+      "name": "WUDU PUTRI KERAN 4",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "WUDU_PUTRI_KERAN_5": {
+      "name": "WUDU PUTRI KERAN 5",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "KANTIN": {
+      "name": "KANTIN",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "CCTV_KANTIN_01": {
+      "name": "CCTV KANTIN 01",
+      "floor": 1,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "POS_SATPAM": {
+      "name": "POS SATPAM",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "PERGOLA_TAMAN_01": {
+      "name": "PERGOLA TAMAN 01",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "PERGOLA_TAMAN_02": {
+      "name": "PERGOLA TAMAN 02",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "BANGKU_TAMAN_01": {
+      "name": "BANGKU TAMAN 01",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "BANGKU_TAMAN_02": {
+      "name": "BANGKU TAMAN 02",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "MEJA_PIKNIK_01": {
+      "name": "MEJA PIKNIK 01",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "MEJA_PIKNIK_02": {
+      "name": "MEJA PIKNIK 02",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "LAMPU_TAMAN_01": {
+      "name": "LAMPU TAMAN 01",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "LAMPU_TAMAN_02": {
+      "name": "LAMPU TAMAN 02",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "LAMPU_TAMAN_03": {
+      "name": "LAMPU TAMAN 03",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "LAMPU_TAMAN_04": {
+      "name": "LAMPU TAMAN 04",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "LIFT_1": {
+      "name": "LIFT 1",
+      "floor": 1,
+      "room": null,
+      "kind": "Lift"
+    },
+    "LIFT_2": {
+      "name": "LIFT 2",
+      "floor": 2,
+      "room": null,
+      "kind": "Lift"
+    },
+    "LIFT_3": {
+      "name": "LIFT 3",
+      "floor": 3,
+      "room": null,
+      "kind": "Lift"
+    },
+    "TALANG_GEDUNG_UTAMA": {
+      "name": "TALANG GEDUNG UTAMA",
+      "floor": 0,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "RUANG_GURU": {
+      "name": "Ruang Guru",
+      "floor": 1,
+      "room": "RUANG_GURU",
+      "kind": "Ruangan",
+      "file": "models/rooms/ruang-guru.glb"
+    },
+    "FACILINK": {
+      "name": "Ruang FaciLink",
+      "floor": 1,
+      "room": "FACILINK",
+      "kind": "Ruangan",
+      "file": "models/rooms/facilink.glb"
+    },
+    "PERPUSTAKAAN": {
+      "name": "Perpustakaan",
+      "floor": 1,
+      "room": "PERPUSTAKAAN",
+      "kind": "Ruangan",
+      "file": "models/rooms/perpustakaan.glb"
+    },
+    "STUDIO_PSPT": {
+      "name": "Studio PSPT",
+      "floor": 1,
+      "room": "STUDIO_PSPT",
+      "kind": "Ruangan",
+      "file": "models/rooms/studio-pspt.glb"
+    },
+    "TE_1": {
+      "name": "TE 1",
+      "floor": 1,
+      "room": "TE_1",
+      "kind": "Ruangan",
+      "file": "models/rooms/te-1.glb"
+    },
+    "TE_2": {
+      "name": "TE 2",
+      "floor": 1,
+      "room": "TE_2",
+      "kind": "Ruangan",
+      "file": "models/rooms/te-2.glb"
+    },
+    "TOILET_1": {
+      "name": "TOILET 1",
+      "floor": 1,
+      "room": "TOILET_1",
+      "kind": "Ruangan",
+      "file": "models/rooms/toilet-1.glb"
+    },
+    "RUANG_GURU_WALL_LIGHT": {
+      "name": "RUANG GURU Lampu Dinding",
+      "floor": 1,
+      "room": "RUANG_GURU",
+      "kind": "Fasilitas"
+    },
+    "FACILINK_WALL_LIGHT": {
+      "name": "FACILINK Lampu Dinding",
+      "floor": 1,
+      "room": "FACILINK",
+      "kind": "Fasilitas"
+    },
+    "PERPUSTAKAAN_WALL_LIGHT": {
+      "name": "PERPUSTAKAAN Lampu Dinding",
+      "floor": 1,
+      "room": "PERPUSTAKAAN",
+      "kind": "Fasilitas"
+    },
+    "STUDIO_PSPT_WALL_LIGHT": {
+      "name": "STUDIO PSPT Lampu Dinding",
+      "floor": 1,
+      "room": "STUDIO_PSPT",
+      "kind": "Fasilitas"
+    },
+    "TE_1_WALL_LIGHT": {
+      "name": "TE 1 Lampu Dinding",
+      "floor": 1,
+      "room": "TE_1",
+      "kind": "Fasilitas"
+    },
+    "TE_2_WALL_LIGHT": {
+      "name": "TE 2 Lampu Dinding",
+      "floor": 1,
+      "room": "TE_2",
+      "kind": "Fasilitas"
+    },
+    "LANTAI_1": {
+      "name": "LANTAI 1",
+      "floor": 1,
+      "room": null,
+      "kind": "Lantai"
+    },
+    "CCTV_LOUNGE_LT1_KIRI_01": {
+      "name": "CCTV LOUNGE LT1 KIRI 01",
+      "floor": 1,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "CCTV_KORIDOR_LT1_01": {
+      "name": "CCTV KORIDOR LT1 01",
+      "floor": 1,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "CCTV_KORIDOR_LT1_06": {
+      "name": "CCTV KORIDOR LT1 06",
+      "floor": 1,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "RUANG_GURU_LAMPU": {
+      "name": "RUANG GURU LAMPU",
+      "floor": 1,
+      "room": "RUANG_GURU",
+      "kind": "Fasilitas"
+    },
+    "RUANG_GURU_AC_1": {
+      "name": "RUANG GURU AC 1",
+      "floor": 1,
+      "room": "RUANG_GURU",
+      "kind": "Fasilitas"
+    },
+    "FACILINK_LAMPU": {
+      "name": "FACILINK LAMPU",
+      "floor": 1,
+      "room": "FACILINK",
+      "kind": "Fasilitas"
+    },
+    "FACILINK_AC_1": {
+      "name": "FACILINK AC 1",
+      "floor": 1,
+      "room": "FACILINK",
+      "kind": "Fasilitas"
+    },
+    "PERPUSTAKAAN_LAMPU": {
+      "name": "PERPUSTAKAAN LAMPU",
+      "floor": 1,
+      "room": "PERPUSTAKAAN",
+      "kind": "Fasilitas"
+    },
+    "PERPUSTAKAAN_AC_1": {
+      "name": "PERPUSTAKAAN AC 1",
+      "floor": 1,
+      "room": "PERPUSTAKAAN",
+      "kind": "Fasilitas"
+    },
+    "STUDIO_PSPT_LAMPU": {
+      "name": "STUDIO PSPT LAMPU",
+      "floor": 1,
+      "room": "STUDIO_PSPT",
+      "kind": "Fasilitas"
+    },
+    "STUDIO_PSPT_AC_1": {
+      "name": "STUDIO PSPT AC 1",
+      "floor": 1,
+      "room": "STUDIO_PSPT",
+      "kind": "Fasilitas"
+    },
+    "TE_1_LAMPU": {
+      "name": "TE 1 LAMPU",
+      "floor": 1,
+      "room": "TE_1",
+      "kind": "Fasilitas"
+    },
+    "TE_1_AC_1": {
+      "name": "TE 1 AC 1",
+      "floor": 1,
+      "room": "TE_1",
+      "kind": "Fasilitas"
+    },
+    "TE_1_BOARD": {
+      "name": "TE 1 Papan",
+      "floor": 1,
+      "room": "TE_1",
+      "kind": "Fasilitas"
+    },
+    "TE_1_PROJECTOR": {
+      "name": "TE 1 Proyektor",
+      "floor": 1,
+      "room": "TE_1",
+      "kind": "Fasilitas"
+    },
+    "CCTV_TE_1_03": {
+      "name": "CCTV TE 1 03",
+      "floor": 1,
+      "room": "TE_1",
+      "kind": "Fasilitas"
+    },
+    "TE_2_LAMPU": {
+      "name": "TE 2 LAMPU",
+      "floor": 1,
+      "room": "TE_2",
+      "kind": "Fasilitas"
+    },
+    "TE_2_AC_1": {
+      "name": "TE 2 AC 1",
+      "floor": 1,
+      "room": "TE_2",
+      "kind": "Fasilitas"
+    },
+    "TE_2_BOARD": {
+      "name": "TE 2 Papan",
+      "floor": 1,
+      "room": "TE_2",
+      "kind": "Fasilitas"
+    },
+    "TE_2_PROJECTOR": {
+      "name": "TE 2 Proyektor",
+      "floor": 1,
+      "room": "TE_2",
+      "kind": "Fasilitas"
+    },
+    "CCTV_TE_2_03": {
+      "name": "CCTV TE 2 03",
+      "floor": 1,
+      "room": "TE_2",
+      "kind": "Fasilitas"
+    },
+    "TOILET_1_LAMPU": {
+      "name": "TOILET 1 LAMPU",
+      "floor": 1,
+      "room": "TOILET_1",
+      "kind": "Fasilitas"
+    },
+    "RPL_1": {
+      "name": "RPL 1",
+      "floor": 2,
+      "room": "RPL_1",
+      "kind": "Ruangan",
+      "file": "models/rooms/rpl-1.glb"
+    },
+    "RPL_2": {
+      "name": "RPL 2",
+      "floor": 2,
+      "room": "RPL_2",
+      "kind": "Ruangan",
+      "file": "models/rooms/rpl-2.glb"
+    },
+    "RPL_3": {
+      "name": "RPL 3",
+      "floor": 2,
+      "room": "RPL_3",
+      "kind": "Ruangan",
+      "file": "models/rooms/rpl-3.glb"
+    },
+    "RPL_4": {
+      "name": "RPL 4",
+      "floor": 2,
+      "room": "RPL_4",
+      "kind": "Ruangan",
+      "file": "models/rooms/rpl-4.glb"
+    },
+    "RPL_5": {
+      "name": "RPL 5",
+      "floor": 2,
+      "room": "RPL_5",
+      "kind": "Ruangan",
+      "file": "models/rooms/rpl-5.glb"
+    },
+    "TKJ_1": {
+      "name": "TKJ 1",
+      "floor": 2,
+      "room": "TKJ_1",
+      "kind": "Ruangan",
+      "file": "models/rooms/tkj-1.glb"
+    },
+    "TKJ_2": {
+      "name": "TKJ 2",
+      "floor": 2,
+      "room": "TKJ_2",
+      "kind": "Ruangan",
+      "file": "models/rooms/tkj-2.glb"
+    },
+    "TKJ_3": {
+      "name": "TKJ 3",
+      "floor": 2,
+      "room": "TKJ_3",
+      "kind": "Ruangan",
+      "file": "models/rooms/tkj-3.glb"
+    },
+    "TKJ_4": {
+      "name": "TKJ 4",
+      "floor": 2,
+      "room": "TKJ_4",
+      "kind": "Ruangan",
+      "file": "models/rooms/tkj-4.glb"
+    },
+    "SERVER": {
+      "name": "Ruang Server",
+      "floor": 2,
+      "room": "SERVER",
+      "kind": "Ruangan",
+      "file": "models/rooms/server.glb"
+    },
+    "TOILET_2": {
+      "name": "TOILET 2",
+      "floor": 2,
+      "room": "TOILET_2",
+      "kind": "Ruangan",
+      "file": "models/rooms/toilet-2.glb"
+    },
+    "RPL_1_WALL_LIGHT": {
+      "name": "RPL 1 Lampu Dinding",
+      "floor": 2,
+      "room": "RPL_1",
+      "kind": "Fasilitas"
+    },
+    "RPL_2_WALL_LIGHT": {
+      "name": "RPL 2 Lampu Dinding",
+      "floor": 2,
+      "room": "RPL_2",
+      "kind": "Fasilitas"
+    },
+    "RPL_3_WALL_LIGHT": {
+      "name": "RPL 3 Lampu Dinding",
+      "floor": 2,
+      "room": "RPL_3",
+      "kind": "Fasilitas"
+    },
+    "RPL_4_WALL_LIGHT": {
+      "name": "RPL 4 Lampu Dinding",
+      "floor": 2,
+      "room": "RPL_4",
+      "kind": "Fasilitas"
+    },
+    "RPL_5_WALL_LIGHT": {
+      "name": "RPL 5 Lampu Dinding",
+      "floor": 2,
+      "room": "RPL_5",
+      "kind": "Fasilitas"
+    },
+    "TKJ_1_WALL_LIGHT": {
+      "name": "TKJ 1 Lampu Dinding",
+      "floor": 2,
+      "room": "TKJ_1",
+      "kind": "Fasilitas"
+    },
+    "TKJ_2_WALL_LIGHT": {
+      "name": "TKJ 2 Lampu Dinding",
+      "floor": 2,
+      "room": "TKJ_2",
+      "kind": "Fasilitas"
+    },
+    "TKJ_3_WALL_LIGHT": {
+      "name": "TKJ 3 Lampu Dinding",
+      "floor": 2,
+      "room": "TKJ_3",
+      "kind": "Fasilitas"
+    },
+    "TKJ_4_WALL_LIGHT": {
+      "name": "TKJ 4 Lampu Dinding",
+      "floor": 2,
+      "room": "TKJ_4",
+      "kind": "Fasilitas"
+    },
+    "SERVER_WALL_LIGHT": {
+      "name": "SERVER Lampu Dinding",
+      "floor": 2,
+      "room": "SERVER",
+      "kind": "Fasilitas"
+    },
+    "LANTAI_2": {
+      "name": "LANTAI 2",
+      "floor": 2,
+      "room": null,
+      "kind": "Lantai"
+    },
+    "CCTV_KORIDOR_LT2_01": {
+      "name": "CCTV KORIDOR LT2 01",
+      "floor": 2,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "CCTV_KORIDOR_LT2_06": {
+      "name": "CCTV KORIDOR LT2 06",
+      "floor": 2,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "RPL_1_LAMPU": {
+      "name": "RPL 1 LAMPU",
+      "floor": 2,
+      "room": "RPL_1",
+      "kind": "Fasilitas"
+    },
+    "RPL_1_AC_1": {
+      "name": "RPL 1 AC 1",
+      "floor": 2,
+      "room": "RPL_1",
+      "kind": "Fasilitas"
+    },
+    "RPL_1_BOARD": {
+      "name": "RPL 1 Papan",
+      "floor": 2,
+      "room": "RPL_1",
+      "kind": "Fasilitas"
+    },
+    "RPL_1_PROJECTOR": {
+      "name": "RPL 1 Proyektor",
+      "floor": 2,
+      "room": "RPL_1",
+      "kind": "Fasilitas"
+    },
+    "CCTV_RPL_1_03": {
+      "name": "CCTV RPL 1 03",
+      "floor": 2,
+      "room": "RPL_1",
+      "kind": "Fasilitas"
+    },
+    "RPL_2_LAMPU": {
+      "name": "RPL 2 LAMPU",
+      "floor": 2,
+      "room": "RPL_2",
+      "kind": "Fasilitas"
+    },
+    "RPL_2_AC_1": {
+      "name": "RPL 2 AC 1",
+      "floor": 2,
+      "room": "RPL_2",
+      "kind": "Fasilitas"
+    },
+    "RPL_2_BOARD": {
+      "name": "RPL 2 Papan",
+      "floor": 2,
+      "room": "RPL_2",
+      "kind": "Fasilitas"
+    },
+    "RPL_2_PROJECTOR": {
+      "name": "RPL 2 Proyektor",
+      "floor": 2,
+      "room": "RPL_2",
+      "kind": "Fasilitas"
+    },
+    "CCTV_RPL_2_03": {
+      "name": "CCTV RPL 2 03",
+      "floor": 2,
+      "room": "RPL_2",
+      "kind": "Fasilitas"
+    },
+    "RPL_3_LAMPU": {
+      "name": "RPL 3 LAMPU",
+      "floor": 2,
+      "room": "RPL_3",
+      "kind": "Fasilitas"
+    },
+    "RPL_3_AC_1": {
+      "name": "RPL 3 AC 1",
+      "floor": 2,
+      "room": "RPL_3",
+      "kind": "Fasilitas"
+    },
+    "RPL_3_BOARD": {
+      "name": "RPL 3 Papan",
+      "floor": 2,
+      "room": "RPL_3",
+      "kind": "Fasilitas"
+    },
+    "RPL_3_PROJECTOR": {
+      "name": "RPL 3 Proyektor",
+      "floor": 2,
+      "room": "RPL_3",
+      "kind": "Fasilitas"
+    },
+    "CCTV_RPL_3_03": {
+      "name": "CCTV RPL 3 03",
+      "floor": 2,
+      "room": "RPL_3",
+      "kind": "Fasilitas"
+    },
+    "RPL_4_LAMPU": {
+      "name": "RPL 4 LAMPU",
+      "floor": 2,
+      "room": "RPL_4",
+      "kind": "Fasilitas"
+    },
+    "RPL_4_AC_1": {
+      "name": "RPL 4 AC 1",
+      "floor": 2,
+      "room": "RPL_4",
+      "kind": "Fasilitas"
+    },
+    "RPL_4_BOARD": {
+      "name": "RPL 4 Papan",
+      "floor": 2,
+      "room": "RPL_4",
+      "kind": "Fasilitas"
+    },
+    "RPL_4_PROJECTOR": {
+      "name": "RPL 4 Proyektor",
+      "floor": 2,
+      "room": "RPL_4",
+      "kind": "Fasilitas"
+    },
+    "CCTV_RPL_4_03": {
+      "name": "CCTV RPL 4 03",
+      "floor": 2,
+      "room": "RPL_4",
+      "kind": "Fasilitas"
+    },
+    "RPL_5_LAMPU": {
+      "name": "RPL 5 LAMPU",
+      "floor": 2,
+      "room": "RPL_5",
+      "kind": "Fasilitas"
+    },
+    "RPL_5_AC_1": {
+      "name": "RPL 5 AC 1",
+      "floor": 2,
+      "room": "RPL_5",
+      "kind": "Fasilitas"
+    },
+    "RPL_5_BOARD": {
+      "name": "RPL 5 Papan",
+      "floor": 2,
+      "room": "RPL_5",
+      "kind": "Fasilitas"
+    },
+    "RPL_5_PROJECTOR": {
+      "name": "RPL 5 Proyektor",
+      "floor": 2,
+      "room": "RPL_5",
+      "kind": "Fasilitas"
+    },
+    "CCTV_RPL_5_03": {
+      "name": "CCTV RPL 5 03",
+      "floor": 2,
+      "room": "RPL_5",
+      "kind": "Fasilitas"
+    },
+    "TKJ_1_LAMPU": {
+      "name": "TKJ 1 LAMPU",
+      "floor": 2,
+      "room": "TKJ_1",
+      "kind": "Fasilitas"
+    },
+    "TKJ_1_AC_1": {
+      "name": "TKJ 1 AC 1",
+      "floor": 2,
+      "room": "TKJ_1",
+      "kind": "Fasilitas"
+    },
+    "TKJ_1_BOARD": {
+      "name": "TKJ 1 Papan",
+      "floor": 2,
+      "room": "TKJ_1",
+      "kind": "Fasilitas"
+    },
+    "TKJ_1_PROJECTOR": {
+      "name": "TKJ 1 Proyektor",
+      "floor": 2,
+      "room": "TKJ_1",
+      "kind": "Fasilitas"
+    },
+    "CCTV_TKJ_1_03": {
+      "name": "CCTV TKJ 1 03",
+      "floor": 2,
+      "room": "TKJ_1",
+      "kind": "Fasilitas"
+    },
+    "TKJ_2_LAMPU": {
+      "name": "TKJ 2 LAMPU",
+      "floor": 2,
+      "room": "TKJ_2",
+      "kind": "Fasilitas"
+    },
+    "TKJ_2_AC_1": {
+      "name": "TKJ 2 AC 1",
+      "floor": 2,
+      "room": "TKJ_2",
+      "kind": "Fasilitas"
+    },
+    "TKJ_2_BOARD": {
+      "name": "TKJ 2 Papan",
+      "floor": 2,
+      "room": "TKJ_2",
+      "kind": "Fasilitas"
+    },
+    "TKJ_2_PROJECTOR": {
+      "name": "TKJ 2 Proyektor",
+      "floor": 2,
+      "room": "TKJ_2",
+      "kind": "Fasilitas"
+    },
+    "CCTV_TKJ_2_03": {
+      "name": "CCTV TKJ 2 03",
+      "floor": 2,
+      "room": "TKJ_2",
+      "kind": "Fasilitas"
+    },
+    "TKJ_3_LAMPU": {
+      "name": "TKJ 3 LAMPU",
+      "floor": 2,
+      "room": "TKJ_3",
+      "kind": "Fasilitas"
+    },
+    "TKJ_3_AC_1": {
+      "name": "TKJ 3 AC 1",
+      "floor": 2,
+      "room": "TKJ_3",
+      "kind": "Fasilitas"
+    },
+    "TKJ_3_BOARD": {
+      "name": "TKJ 3 Papan",
+      "floor": 2,
+      "room": "TKJ_3",
+      "kind": "Fasilitas"
+    },
+    "TKJ_3_PROJECTOR": {
+      "name": "TKJ 3 Proyektor",
+      "floor": 2,
+      "room": "TKJ_3",
+      "kind": "Fasilitas"
+    },
+    "CCTV_TKJ_3_03": {
+      "name": "CCTV TKJ 3 03",
+      "floor": 2,
+      "room": "TKJ_3",
+      "kind": "Fasilitas"
+    },
+    "TKJ_4_LAMPU": {
+      "name": "TKJ 4 LAMPU",
+      "floor": 2,
+      "room": "TKJ_4",
+      "kind": "Fasilitas"
+    },
+    "TKJ_4_AC_1": {
+      "name": "TKJ 4 AC 1",
+      "floor": 2,
+      "room": "TKJ_4",
+      "kind": "Fasilitas"
+    },
+    "TKJ_4_BOARD": {
+      "name": "TKJ 4 Papan",
+      "floor": 2,
+      "room": "TKJ_4",
+      "kind": "Fasilitas"
+    },
+    "TKJ_4_PROJECTOR": {
+      "name": "TKJ 4 Proyektor",
+      "floor": 2,
+      "room": "TKJ_4",
+      "kind": "Fasilitas"
+    },
+    "CCTV_TKJ_4_03": {
+      "name": "CCTV TKJ 4 03",
+      "floor": 2,
+      "room": "TKJ_4",
+      "kind": "Fasilitas"
+    },
+    "SERVER_LAMPU": {
+      "name": "SERVER LAMPU",
+      "floor": 2,
+      "room": "SERVER",
+      "kind": "Fasilitas"
+    },
+    "SERVER_AC_1": {
+      "name": "SERVER AC 1",
+      "floor": 2,
+      "room": "SERVER",
+      "kind": "Fasilitas"
+    },
+    "SERVER_AC_2": {
+      "name": "SERVER AC 2",
+      "floor": 2,
+      "room": "SERVER",
+      "kind": "Fasilitas"
+    },
+    "CCTV_SERVER_01": {
+      "name": "CCTV SERVER 01",
+      "floor": 2,
+      "room": "SERVER",
+      "kind": "Fasilitas"
+    },
+    "TOILET_2_LAMPU": {
+      "name": "TOILET 2 LAMPU",
+      "floor": 2,
+      "room": "TOILET_2",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_1": {
+      "name": "ANIMASI 1",
+      "floor": 3,
+      "room": "ANIMASI_1",
+      "kind": "Ruangan",
+      "file": "models/rooms/animasi-1.glb"
+    },
+    "ANIMASI_2": {
+      "name": "ANIMASI 2",
+      "floor": 3,
+      "room": "ANIMASI_2",
+      "kind": "Ruangan",
+      "file": "models/rooms/animasi-2.glb"
+    },
+    "ANIMASI_3": {
+      "name": "ANIMASI 3",
+      "floor": 3,
+      "room": "ANIMASI_3",
+      "kind": "Ruangan",
+      "file": "models/rooms/animasi-3.glb"
+    },
+    "PSPT_1": {
+      "name": "PSPT 1",
+      "floor": 3,
+      "room": "PSPT_1",
+      "kind": "Ruangan",
+      "file": "models/rooms/pspt-1.glb"
+    },
+    "PSPT_2": {
+      "name": "PSPT 2",
+      "floor": 3,
+      "room": "PSPT_2",
+      "kind": "Ruangan",
+      "file": "models/rooms/pspt-2.glb"
+    },
+    "PSPT_3": {
+      "name": "PSPT 3",
+      "floor": 3,
+      "room": "PSPT_3",
+      "kind": "Ruangan",
+      "file": "models/rooms/pspt-3.glb"
+    },
+    "TOILET_3": {
+      "name": "TOILET 3",
+      "floor": 3,
+      "room": "TOILET_3",
+      "kind": "Ruangan",
+      "file": "models/rooms/toilet-3.glb"
+    },
+    "ANIMASI_1_WALL_LIGHT": {
+      "name": "ANIMASI 1 Lampu Dinding",
+      "floor": 3,
+      "room": "ANIMASI_1",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_2_WALL_LIGHT": {
+      "name": "ANIMASI 2 Lampu Dinding",
+      "floor": 3,
+      "room": "ANIMASI_2",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_3_WALL_LIGHT": {
+      "name": "ANIMASI 3 Lampu Dinding",
+      "floor": 3,
+      "room": "ANIMASI_3",
+      "kind": "Fasilitas"
+    },
+    "PSPT_1_WALL_LIGHT": {
+      "name": "PSPT 1 Lampu Dinding",
+      "floor": 3,
+      "room": "PSPT_1",
+      "kind": "Fasilitas"
+    },
+    "PSPT_2_WALL_LIGHT": {
+      "name": "PSPT 2 Lampu Dinding",
+      "floor": 3,
+      "room": "PSPT_2",
+      "kind": "Fasilitas"
+    },
+    "PSPT_3_WALL_LIGHT": {
+      "name": "PSPT 3 Lampu Dinding",
+      "floor": 3,
+      "room": "PSPT_3",
+      "kind": "Fasilitas"
+    },
+    "LANTAI_3": {
+      "name": "LANTAI 3",
+      "floor": 3,
+      "room": null,
+      "kind": "Lantai"
+    },
+    "CCTV_LOUNGE_LT3_KANAN_01": {
+      "name": "CCTV LOUNGE LT3 KANAN 01",
+      "floor": 3,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "CCTV_KORIDOR_LT3_01": {
+      "name": "CCTV KORIDOR LT3 01",
+      "floor": 3,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "CCTV_KORIDOR_LT3_06": {
+      "name": "CCTV KORIDOR LT3 06",
+      "floor": 3,
+      "room": null,
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_1_LAMPU": {
+      "name": "ANIMASI 1 LAMPU",
+      "floor": 3,
+      "room": "ANIMASI_1",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_1_AC_1": {
+      "name": "ANIMASI 1 AC 1",
+      "floor": 3,
+      "room": "ANIMASI_1",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_1_BOARD": {
+      "name": "ANIMASI 1 Papan",
+      "floor": 3,
+      "room": "ANIMASI_1",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_1_PROJECTOR": {
+      "name": "ANIMASI 1 Proyektor",
+      "floor": 3,
+      "room": "ANIMASI_1",
+      "kind": "Fasilitas"
+    },
+    "CCTV_ANIMASI_1_03": {
+      "name": "CCTV ANIMASI 1 03",
+      "floor": 3,
+      "room": "ANIMASI_1",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_2_LAMPU": {
+      "name": "ANIMASI 2 LAMPU",
+      "floor": 3,
+      "room": "ANIMASI_2",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_2_AC_1": {
+      "name": "ANIMASI 2 AC 1",
+      "floor": 3,
+      "room": "ANIMASI_2",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_2_BOARD": {
+      "name": "ANIMASI 2 Papan",
+      "floor": 3,
+      "room": "ANIMASI_2",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_2_PROJECTOR": {
+      "name": "ANIMASI 2 Proyektor",
+      "floor": 3,
+      "room": "ANIMASI_2",
+      "kind": "Fasilitas"
+    },
+    "CCTV_ANIMASI_2_03": {
+      "name": "CCTV ANIMASI 2 03",
+      "floor": 3,
+      "room": "ANIMASI_2",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_3_LAMPU": {
+      "name": "ANIMASI 3 LAMPU",
+      "floor": 3,
+      "room": "ANIMASI_3",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_3_AC_1": {
+      "name": "ANIMASI 3 AC 1",
+      "floor": 3,
+      "room": "ANIMASI_3",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_3_BOARD": {
+      "name": "ANIMASI 3 Papan",
+      "floor": 3,
+      "room": "ANIMASI_3",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_3_PROJECTOR": {
+      "name": "ANIMASI 3 Proyektor",
+      "floor": 3,
+      "room": "ANIMASI_3",
+      "kind": "Fasilitas"
+    },
+    "CCTV_ANIMASI_3_03": {
+      "name": "CCTV ANIMASI 3 03",
+      "floor": 3,
+      "room": "ANIMASI_3",
+      "kind": "Fasilitas"
+    },
+    "PSPT_1_LAMPU": {
+      "name": "PSPT 1 LAMPU",
+      "floor": 3,
+      "room": "PSPT_1",
+      "kind": "Fasilitas"
+    },
+    "PSPT_1_AC_1": {
+      "name": "PSPT 1 AC 1",
+      "floor": 3,
+      "room": "PSPT_1",
+      "kind": "Fasilitas"
+    },
+    "PSPT_1_BOARD": {
+      "name": "PSPT 1 Papan",
+      "floor": 3,
+      "room": "PSPT_1",
+      "kind": "Fasilitas"
+    },
+    "PSPT_1_PROJECTOR": {
+      "name": "PSPT 1 Proyektor",
+      "floor": 3,
+      "room": "PSPT_1",
+      "kind": "Fasilitas"
+    },
+    "CCTV_PSPT_1_03": {
+      "name": "CCTV PSPT 1 03",
+      "floor": 3,
+      "room": "PSPT_1",
+      "kind": "Fasilitas"
+    },
+    "PSPT_2_LAMPU": {
+      "name": "PSPT 2 LAMPU",
+      "floor": 3,
+      "room": "PSPT_2",
+      "kind": "Fasilitas"
+    },
+    "PSPT_2_AC_1": {
+      "name": "PSPT 2 AC 1",
+      "floor": 3,
+      "room": "PSPT_2",
+      "kind": "Fasilitas"
+    },
+    "PSPT_2_BOARD": {
+      "name": "PSPT 2 Papan",
+      "floor": 3,
+      "room": "PSPT_2",
+      "kind": "Fasilitas"
+    },
+    "PSPT_2_PROJECTOR": {
+      "name": "PSPT 2 Proyektor",
+      "floor": 3,
+      "room": "PSPT_2",
+      "kind": "Fasilitas"
+    },
+    "CCTV_PSPT_2_03": {
+      "name": "CCTV PSPT 2 03",
+      "floor": 3,
+      "room": "PSPT_2",
+      "kind": "Fasilitas"
+    },
+    "PSPT_3_LAMPU": {
+      "name": "PSPT 3 LAMPU",
+      "floor": 3,
+      "room": "PSPT_3",
+      "kind": "Fasilitas"
+    },
+    "PSPT_3_AC_1": {
+      "name": "PSPT 3 AC 1",
+      "floor": 3,
+      "room": "PSPT_3",
+      "kind": "Fasilitas"
+    },
+    "PSPT_3_BOARD": {
+      "name": "PSPT 3 Papan",
+      "floor": 3,
+      "room": "PSPT_3",
+      "kind": "Fasilitas"
+    },
+    "PSPT_3_PROJECTOR": {
+      "name": "PSPT 3 Proyektor",
+      "floor": 3,
+      "room": "PSPT_3",
+      "kind": "Fasilitas"
+    },
+    "CCTV_PSPT_3_03": {
+      "name": "CCTV PSPT 3 03",
+      "floor": 3,
+      "room": "PSPT_3",
+      "kind": "Fasilitas"
+    },
+    "TOILET_3_LAMPU": {
+      "name": "TOILET 3 LAMPU",
+      "floor": 3,
+      "room": "TOILET_3",
+      "kind": "Fasilitas"
+    },
+    "FACILINK_SIGN_BOARD": {
+      "name": "FACILINK SIGN Papan",
+      "floor": 1,
+      "room": "FACILINK",
+      "kind": "Fasilitas"
+    },
+    "TE_1_HORDENG": {
+      "name": "TE 1 Tirai",
+      "floor": 1,
+      "room": "TE_1",
+      "kind": "Fasilitas"
+    },
+    "TE_2_HORDENG": {
+      "name": "TE 2 Tirai",
+      "floor": 1,
+      "room": "TE_2",
+      "kind": "Fasilitas"
+    },
+    "SERVER_SIGN_BOARD": {
+      "name": "SERVER SIGN Papan",
+      "floor": 2,
+      "room": "SERVER",
+      "kind": "Fasilitas"
+    },
+    "RPL_1_HORDENG": {
+      "name": "RPL 1 Tirai",
+      "floor": 2,
+      "room": "RPL_1",
+      "kind": "Fasilitas"
+    },
+    "RPL_2_HORDENG": {
+      "name": "RPL 2 Tirai",
+      "floor": 2,
+      "room": "RPL_2",
+      "kind": "Fasilitas"
+    },
+    "RPL_3_HORDENG": {
+      "name": "RPL 3 Tirai",
+      "floor": 2,
+      "room": "RPL_3",
+      "kind": "Fasilitas"
+    },
+    "RPL_4_HORDENG": {
+      "name": "RPL 4 Tirai",
+      "floor": 2,
+      "room": "RPL_4",
+      "kind": "Fasilitas"
+    },
+    "RPL_5_HORDENG": {
+      "name": "RPL 5 Tirai",
+      "floor": 2,
+      "room": "RPL_5",
+      "kind": "Fasilitas"
+    },
+    "TKJ_1_HORDENG": {
+      "name": "TKJ 1 Tirai",
+      "floor": 2,
+      "room": "TKJ_1",
+      "kind": "Fasilitas"
+    },
+    "TKJ_2_HORDENG": {
+      "name": "TKJ 2 Tirai",
+      "floor": 2,
+      "room": "TKJ_2",
+      "kind": "Fasilitas"
+    },
+    "TKJ_3_HORDENG": {
+      "name": "TKJ 3 Tirai",
+      "floor": 2,
+      "room": "TKJ_3",
+      "kind": "Fasilitas"
+    },
+    "TKJ_4_HORDENG": {
+      "name": "TKJ 4 Tirai",
+      "floor": 2,
+      "room": "TKJ_4",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_1_HORDENG": {
+      "name": "ANIMASI 1 Tirai",
+      "floor": 3,
+      "room": "ANIMASI_1",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_2_HORDENG": {
+      "name": "ANIMASI 2 Tirai",
+      "floor": 3,
+      "room": "ANIMASI_2",
+      "kind": "Fasilitas"
+    },
+    "ANIMASI_3_HORDENG": {
+      "name": "ANIMASI 3 Tirai",
+      "floor": 3,
+      "room": "ANIMASI_3",
+      "kind": "Fasilitas"
+    },
+    "PSPT_1_HORDENG": {
+      "name": "PSPT 1 Tirai",
+      "floor": 3,
+      "room": "PSPT_1",
+      "kind": "Fasilitas"
+    },
+    "PSPT_2_HORDENG": {
+      "name": "PSPT 2 Tirai",
+      "floor": 3,
+      "room": "PSPT_2",
+      "kind": "Fasilitas"
+    },
+    "PSPT_3_HORDENG": {
+      "name": "PSPT 3 Tirai",
+      "floor": 3,
+      "room": "PSPT_3",
+      "kind": "Fasilitas"
+    }
+  }
+}
