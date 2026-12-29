@@ -1,7 +1,6 @@
 // Jalankan dari folder backend FaciLink dengan Node 24.
 // Hanya membaca peta melalui koneksi backend yang sudah ada.
 import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
 
 export function periksa(rows) {
   const salah = [];
@@ -251,9 +250,10 @@ const target = {
   "PSPT_3_HORDENG": 3
 };
 
-if (import.meta.main) {
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  console.log('Memeriksa 223 kode denah dengan Node', process.version);
   try {
-    const {connect} = await import(pathToFileURL(resolve('src/db.js')));
+    const { connect } = await import('./src/db.js');
     const rows = await connect().query('map', [null, null, null, '']);
     periksa(rows);
   } catch {
