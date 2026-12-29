@@ -1,3 +1,4 @@
+import { Wordmark } from "../ui/Brand";
 import { school } from "./examples";
 
 export function Footer() {
@@ -7,7 +8,7 @@ export function Footer() {
         <div className="footerColumns">
           <div>
             <a className="footerBrand" href="#atas">
-              FaciLink
+              <Wordmark />
             </a>
             <p>
               Tempat warga sekolah melaporkan sarana yang rusak dan memantau
@@ -25,11 +26,13 @@ export function Footer() {
             <p>
               {school}
               <br />
-              [Alamat Sekolah]
+              Jl. Lentera Teknologi No. 27, RT 005/RW 008
               <br />
-              Telepon: [Nomor sarpras]
+              Duren Sawit, Jakarta Timur 13440
               <br />
-              Email: [Email sekolah]
+              Telepon Sarpras: (021) 0000-2727
+              <br />
+              Email: info@smklenterakarya.example
             </p>
           </div>
         </div>

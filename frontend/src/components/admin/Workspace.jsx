@@ -1,4 +1,5 @@
 "use client";
+import { Wordmark } from "../ui/Brand";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { icon, groups, Bell } from "./Artwork";
@@ -109,7 +110,7 @@ export default function Workspace({ name, logout }) {
     >
       <aside className={menu ? "open" : ""}>
         <div className="brand">
-          FaciLink
+          <Wordmark />
           <button
             className="mobileMenu"
             aria-label="Tutup menu"

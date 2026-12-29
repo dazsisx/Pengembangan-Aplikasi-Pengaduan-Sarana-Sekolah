@@ -31,10 +31,6 @@
   font-weight: 800;
   font-size: 24px;
 }
-.authBrand svg {
-  transform-origin: 50% 10%;
-  animation: ayun 0.9s ease-in-out 6 alternate;
-}
 .auth h1 {
   font-size: clamp(34px, 4.2vw, 56px);
   line-height: 1.08;
@@ -52,7 +48,7 @@
   max-width: 640px;
   align-self: center;
 }
-.auth[data-role="admin"] :is(.authSchool, .authBrand svg, h1 span) {
+.auth[data-role="admin"] :is(.authSchool, h1 span) {
   color: var(--sun);
 }
 .auth[data-role="admin"] .authIntro p {
@@ -169,14 +165,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-@keyframes ayun {
-  from {
-    transform: rotate(-12deg);
-  }
-  to {
-    transform: rotate(12deg);
   }
 }
 @keyframes kibar {

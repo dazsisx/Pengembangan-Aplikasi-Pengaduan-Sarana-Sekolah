@@ -1,3 +1,4 @@
+import { Wordmark } from "../ui/Brand";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -39,17 +40,7 @@ export function LoginPage({ role }: { role: Role }) {
     <main className="auth" data-role={role}>
       <div className="authIntro">
         <div className="authBrand">
-          <svg
-            width="40"
-            height="40"
-            viewBox="0 0 40 40"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M20 4 C12 4 10 11 10 18 C10 26 6 28 6 30 H34 C34 28 30 26 30 18 C30 11 28 4 20 4 Z" />
-            <circle cx="20" cy="34" r="4" />
-          </svg>
-          FaciLink
+          <Wordmark />
         </div>
         <div>
           <h1>

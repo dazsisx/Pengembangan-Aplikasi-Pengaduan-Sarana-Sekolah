@@ -1,0 +1,38 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+  vertical-align: middle;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.wordmark img {
+  width: 1.3em;
+  height: 1.3em;
+  transform-origin: 60% 13%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark:hover img,
+  a:focus-visible > .wordmark img {
+    animation: ring 650ms ease-in-out;
+  }
+}
+@keyframes ring {
+  15% {
+    transform: rotate(-22deg);
+  }
+  33% {
+    transform: rotate(13deg);
+  }
+  51% {
+    transform: rotate(-11deg);
+  }
+  69% {
+    transform: rotate(6deg);
+  }
+  85% {
+    transform: rotate(-3deg);
+  }
+}

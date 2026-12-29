@@ -1,4 +1,5 @@
 "use client";
+import { Wordmark } from "../ui/Brand";
 import { useEffect, useState } from "react";
 import { Bell, UserRound } from "lucide-react";
 import {
@@ -70,7 +71,9 @@ export default function Portal({ user, logout }) {
     <div className="student">
       <header>
         <div className="wrap row">
-          <strong>FaciLink</strong>
+          <strong>
+            <Wordmark />
+          </strong>
           <nav>
             {navigation.map((n) => (
               <button key={n} aria-pressed={active === n} onClick={() => go(n)}>

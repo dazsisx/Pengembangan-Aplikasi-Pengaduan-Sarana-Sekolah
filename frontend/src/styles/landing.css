@@ -24,10 +24,6 @@ nav,
   text-decoration: none;
   gap: 6px;
 }
-.logo img {
-  transform-origin: 50% 15%;
-  animation: ring 5s infinite;
-}
 nav a,
 .btn {
   text-decoration: none;
@@ -285,21 +281,6 @@ details p {
     opacity: 0;
   }
 }
-@keyframes ring {
-  0%,
-  22%,
-  100% {
-    transform: rotate(0);
-  }
-  5%,
-  15% {
-    transform: rotate(17deg);
-  }
-  10%,
-  20% {
-    transform: rotate(-12deg);
-  }
-}
 @keyframes stamp {
   from {
     transform: translateY(-30px) rotate(10deg) scale(1.4);
@@ -352,10 +333,6 @@ details p {
   }
   .logo {
     font-size: 27px;
-  }
-  .logo img {
-    width: 34px;
-    height: 34px;
   }
   .menu {
     display: flex;
