@@ -11,12 +11,19 @@
 
 .schoolLogo {
   flex: none;
-  width: 72px;
+  width: 96px;
   height: auto;
   transition: transform 180ms ease-out;
 }
 .wordmark .schoolLogo {
-  width: clamp(50px, 2.5em, 72px);
+  /* Keep the original layout footprint so navigation never wraps earlier. */
+  width: calc(clamp(50px, 2.5em, 72px) + 18px);
+  margin-block: -6px;
+  margin-inline: -14px -4px;
+}
+:global(.authBrand) .schoolLogo {
+  width: 96px;
+  margin: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
   .schoolLogo:hover,

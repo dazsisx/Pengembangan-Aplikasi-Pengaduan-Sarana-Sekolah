@@ -11,6 +11,10 @@ import { OrbitControls } from "@react-three/drei";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
+  MeshBasicMaterial,
+  PlaneGeometry,
+  SRGBColorSpace,
+  TextureLoader,
   BufferGeometry,
   Mesh,
   Vector3,
@@ -72,11 +76,31 @@ function release(scene) {
     if (o.isMesh) {
       owned.add(o.geometry);
       owned.add(o.material);
+      if (o.material.map) owned.add(o.material.map);
     }
   });
   owned.forEach((resource) => resource.dispose());
 }
-// GLBs contain no image textures. Each loaded package owns its resources.
+// Replace just the decorative book on the entrance sign before batching.
+async function updateSchoolSign(scene) {
+  const book = scene.getObjectByName("FL_Ornamen_Buku_Pendidikan");
+  if (!book) return;
+  const map = await new TextureLoader().loadAsync("/icon.png").catch(() => null);
+  if (!map) return;
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 4;
+  const bounds = new Box3().setFromObject(book);
+  const logo = new Mesh(
+    new PlaneGeometry(2.4, 1.6),
+    new MeshBasicMaterial({ map, transparent: true, toneMapped: false }),
+  );
+  bounds.getCenter(logo.position);
+  logo.position.z = bounds.max.z;
+  book.removeFromParent();
+  scene.add(logo);
+}
+
+
 function prepare(scene) {
   const shared = new Map(),
     batches = new Map();
@@ -135,6 +159,8 @@ function usePackages(paths, initialize = prepare) {
         });
         if (!response.ok) throw Error(path);
         const gltf = await loader.parseAsync(await response.arrayBuffer(), "");
+        if (alive && path.endsWith("/campus.glb"))
+          await updateSchoolSign(gltf.scene);
         if (!alive) return release(gltf.scene);
         models[index] = initialize(gltf.scene);
         done++;
