@@ -202,28 +202,7 @@ function World({ models, code, reset, pick, over, hover, locations }) {
   const sun = useRef();
   const controls = useRef(),
     goal = useRef();
-  const { camera, size, invalidate, setDpr, viewport } = useThree();
-  const restore = useRef(null);
-  const full = viewport.initialDpr;
-  useEffect(() => () => cancelAnimationFrame(restore.current), []);
-  // Wait for quiet frames as well as elapsed time so slow devices don't
-  // repeatedly resize the drawing buffer between consecutive orbit frames.
-  function moving() {
-    if (restore.current === null) setDpr(Math.min(1, full * 0.7));
-    cancelAnimationFrame(restore.current);
-    const until = performance.now() + 180;
-    let frames = 0;
-    function settle(now) {
-      if (++frames < 3 || now < until) {
-        restore.current = requestAnimationFrame(settle);
-        return;
-      }
-      restore.current = null;
-      setDpr(full);
-      invalidate();
-    }
-    restore.current = requestAnimationFrame(settle);
-  }
+  const { camera, size, invalidate } = useThree();
   const floor = items[code]?.floor || 0;
   const cut = floor ? floor * 4 : Infinity;
   const visible = useMemo(
@@ -355,13 +334,14 @@ function World({ models, code, reset, pick, over, hover, locations }) {
         shadow-camera-top={65}
         shadow-camera-bottom={-65}
         shadow-camera-far={200}
-        shadow-normalBias={0.04}
+        shadow-bias={-0.00055}
+        shadow-normalBias={0.085}
+        shadow-radius={0.75}
       />
       <OrbitControls
         ref={controls}
         makeDefault
         dampingFactor={0.14}
-        onChange={moving}
         minDistance={0.65}
         maxPolarAngle={Math.PI * 0.495}
         onStart={() => (goal.current = null)}
@@ -425,8 +405,8 @@ function Viewer(props) {
             events={mapEvents}
             frameloop="demand"
             shadows={PCFShadowMap}
-            dpr={[1, 1.5]}
-            camera={{ fov: 42, near: 0.05, far: 1500 }}
+            dpr={[1, 1.2]}
+            camera={{ fov: 42, near: 0.15, far: 1500 }}
             gl={{
               antialias: true,
               localClippingEnabled: true,
