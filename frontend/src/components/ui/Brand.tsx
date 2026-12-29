@@ -17,3 +17,16 @@ export function Brand() {
     </a>
   );
 }
+
+export function SchoolLogo() {
+  return (
+    <Image
+      className={styles.schoolLogo}
+      src="/lentera-karya.svg"
+      alt=""
+      width={50}
+      height={56}
+      unoptimized
+    />
+  );
+}

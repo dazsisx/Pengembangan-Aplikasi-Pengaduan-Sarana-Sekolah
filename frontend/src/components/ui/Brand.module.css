@@ -36,3 +36,13 @@
     transform: rotate(-3deg);
   }
 }
+
+.schoolLogo {
+  box-sizing: content-box;
+  flex: none;
+  width: 40px;
+  height: auto;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: white;
+}

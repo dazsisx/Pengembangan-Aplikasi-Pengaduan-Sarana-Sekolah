@@ -144,17 +144,23 @@ export async function sendReport(res, rows, format, school) {
     y += h;
     doc.moveTo(22, y).lineTo(x, y).strokeColor('#b6c9d5').stroke();
   }
+  const schoolName = school.nama?.trim() || 'SMK Lentera Karya Jakarta';
+  const address = school.alamat?.trim() || (schoolName === 'SMK Lentera Karya Jakarta'
+    ? 'Jl. Lentera Teknologi No. 27, RT 005/RW 008, Duren Sawit, Jakarta Timur 13440'
+    : '');
   function start() {
-    doc
-      .font('Helvetica-Bold')
-      .fontSize(12)
-      .text('Rekap laporan - ' + (school.nama || 'FaciLink'), 22, 20, {
-        width: 680,
-        height: 30,
-        ellipsis: true,
-      });
-    doc.fontSize(9).text('Halaman ' + ++page, 710, 20);
-    y = 54;
+    const heading = { width: 620, height: 20, ellipsis: true };
+    doc.image(import.meta.dirname + '/lentera-karya.png', 22, 18, { width: 45 });
+    doc.fillColor('#102748').font('Helvetica-Bold').fontSize(15)
+      .text(schoolName, 80, 20, heading);
+    doc.font('Helvetica').fontSize(9)
+      .text(address, 80, 39, { ...heading, height: 11 });
+    doc.font('Helvetica-Bold').fontSize(10)
+      .text('Rekap laporan fasilitas  /  FaciLink', 80, 55);
+    doc.fontSize(9).text('Halaman ' + ++page, 710, 55, { align: 'right', width: 106 });
+    doc.moveTo(22, 75).lineTo(816, 75).stroke('#102748');
+    doc.fillColor('black');
+    y = 80;
     line(columns, true);
   }
   start();

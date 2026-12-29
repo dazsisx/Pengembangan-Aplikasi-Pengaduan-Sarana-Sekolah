@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">
+  <title>SMK Lentera Karya Jakarta</title>
+  <defs>
+    <path id="page" d="M1 37 40 20V31Q26 37 15 46Z M0 39 25 58V70Q45 82 49 98Q36 79 0 60Z M0 65Q31 78 49 99Q32 87 9 80V85Q34 91 49 102V111L0 86Z"/>
+  </defs>
+  <g fill="#102748">
+    <use href="#page"/>
+    <use href="#page" transform="translate(100 0) scale(-1 1)"/>
+  </g>
+  <g fill="#ffb900">
+    <path d="M50 0Q51 10 60 11Q51 12 50 22Q49 12 40 11Q49 10 50 0Z"/>
+    <circle cx="50" cy="32" r="4" stroke="#ffb900" stroke-width="3" fill="none"/>
+    <path d="M34 59C39 53 34 35 50 35S61 53 66 59Q50 54 34 59ZM31 63Q50 56 69 63L71 68H29ZM46 69H54A4.4 4.4 0 1 1 46 69Z"/>
+  </g>
+</svg>

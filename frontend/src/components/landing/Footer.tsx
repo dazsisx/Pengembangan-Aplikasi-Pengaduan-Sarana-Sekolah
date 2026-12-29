@@ -1,4 +1,4 @@
-import { Wordmark } from "../ui/Brand";
+import { SchoolLogo, Wordmark } from "../ui/Brand";
 import { school } from "./examples";
 
 export function Footer() {
@@ -22,10 +22,11 @@ export function Footer() {
             <a href="/login">Masuk</a>
           </div>
           <div>
-            <h3>Kontak</h3>
-            <p>
+            <h3 className="schoolContact">
+              <SchoolLogo />
               {school}
-              <br />
+            </h3>
+            <p>
               Jl. Lentera Teknologi No. 27, RT 005/RW 008
               <br />
               Duren Sawit, Jakarta Timur 13440

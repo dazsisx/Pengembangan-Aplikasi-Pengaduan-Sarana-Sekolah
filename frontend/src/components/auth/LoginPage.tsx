@@ -1,4 +1,4 @@
-import { Wordmark } from "../ui/Brand";
+import { SchoolLogo, Wordmark } from "../ui/Brand";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -40,6 +40,7 @@ export function LoginPage({ role }: { role: Role }) {
     <main className="auth" data-role={role}>
       <div className="authIntro">
         <div className="authBrand">
+          <SchoolLogo />
           <Wordmark />
         </div>
         <div>
