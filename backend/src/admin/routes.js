@@ -11,15 +11,19 @@ function bool(v) {
   return v;
 }
 function plan(v) {
-  if (v?.jenis === 'tunda') return { jenis: 'tunda' };
-  if (v?.jenis !== 'eksternal') fail(400, 'Jenis penanganan tidak valid');
-  const kontak = text(v.kontak, 32);
-  if (!/^\+?[0-9 ()-]+$/.test(kontak) || kontak.replace(/\D/g, '').length < 6)
-    fail(400, 'Periksa nomor kontak teknisi');
+  if (!['tunda', 'eksternal'].includes(v?.jenis)) fail(400, 'Jenis penanganan tidak valid');
   const tanggal = text(v.tanggal, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) || !Number.isFinite(Date.parse(tanggal)) ||
       new Date(tanggal).toISOString().slice(0, 10) !== tanggal)
-    fail(400, 'Periksa estimasi tanggal perbaikan');
+    fail(400, 'Periksa estimasi tanggal penanganan');
+  if (v.jenis === 'tunda') {
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date());
+    if (tanggal < today) fail(400, 'Estimasi penanganan tidak boleh sebelum hari ini (WIB)');
+    return { jenis: 'tunda', alasan: text(v.alasan, 500), tanggal };
+  }
+  const kontak = text(v.kontak, 32);
+  if (!/^\+?[0-9 ()-]+$/.test(kontak) || kontak.replace(/\D/g, '').length < 6)
+    fail(400, 'Periksa nomor kontak teknisi');
   const biaya = v.biaya ?? null;
   if (biaya !== null && (!Number.isSafeInteger(biaya) || biaya < 0))
     fail(400, 'Biaya harus berupa rupiah bulat positif atau nol');
@@ -191,6 +195,8 @@ export function administration(app, { query, one }) {
       const report = found(await one('detail', [req.params.id, null]));
       if (!Object.hasOwn(report, 'penanganan'))
         fail(409, 'Jalankan migrasi SQL 011 sebelum mengubah penanganan');
+      if (v.rencana.jenis === 'tunda' && !Object.hasOwn(report, 'penundaan'))
+        fail(409, 'Jalankan SQL 012 agar siswa bisa melihat detail penundaan');
       if (v.rencana.jenis === 'tunda' && report.status !== 'diverifikasi')
         fail(409, 'Penundaan hanya tersedia setelah verifikasi dan sebelum proses dimulai');
       v.petugas_id = null;

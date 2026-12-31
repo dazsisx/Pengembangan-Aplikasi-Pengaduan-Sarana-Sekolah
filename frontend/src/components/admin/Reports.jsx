@@ -1,3 +1,4 @@
+import { DelayForm, readDelay } from "./DelayForm";
 import { staffOptions } from "./recommend.mjs";
 import { Upload } from "../ui/Upload";
 import Denah, { ReportRoute } from "../denah/Denah";
@@ -398,7 +399,7 @@ export function Detail({ arg: id, run, go, version }) {
   const [text, set] = useState("");
   const [files, upload] = useState([]);
   const [mode, changeMode] = useState("internal");
-  const vendor = useRef(null);
+  const planForm = useRef(null);
   const [selection, choose] = useState(null);
   const pendingStaff = selection?.day === day ? selection.id : null;
   const [assignmentError, showError] = useState("");
@@ -413,10 +414,10 @@ export function Detail({ arg: id, run, go, version }) {
   const waiting = r.status === "menunggu",
     assign = ["diverifikasi", "diproses"].includes(r.status);
   function plan() {
-    return { rencana: mode === "tunda" ? { jenis: mode } : readVendor(vendor.current) };
+    return { rencana: mode === "tunda" ? readDelay(planForm.current) : readVendor(planForm.current) };
   }
   function savePlan() {
-    if (vendor.current && !vendor.current.reportValidity()) return;
+    if (planForm.current && !planForm.current.reportValidity()) return;
     run(() => request("admin/" + path, "PATCH", plan()), () => {
       changeMode("internal");
       showError("");
@@ -432,7 +433,7 @@ export function Detail({ arg: id, run, go, version }) {
     );
   }
   function send(action, status) {
-    if (status === "diverifikasi" && vendor.current && !vendor.current.reportValidity()) return;
+    if (status === "diverifikasi" && planForm.current && !planForm.current.reportValidity()) return;
     run(
       async () => {
         const pesan = text.trim();
@@ -654,11 +655,16 @@ export function Detail({ arg: id, run, go, version }) {
               )}
               </> : <>
                 {mode === "eksternal"
-                  ? <VendorForm formRef={vendor} plan={r.rencana || {}} />
-                  : <p>Proses perbaikan menunggu penugasan dilanjutkan.</p>}
+                  ? <VendorForm formRef={planForm} plan={r.rencana || {}} />
+                  : <DelayForm
+                      formRef={planForm}
+                      plan={r.penanganan === "tunda" ? r.rencana : null}
+                    />}
                 {waiting ? <p>Pilihan disimpan saat verifikasi.</p> : (
                   <button type="button" onClick={savePlan}>
-                    {mode === "tunda" ? "Tunda penugasan" : "Simpan teknisi eksternal"}
+                    {mode === "tunda"
+                      ? (r.penanganan === "tunda" ? "Perbarui penundaan" : "Tunda penugasan")
+                      : "Simpan teknisi eksternal"}
                   </button>
                 )}
                 {assign && (r.petugas_id || r.penanganan) && <small>Menyimpan pilihan ini menggantikan penugasan sebelumnya.</small>}

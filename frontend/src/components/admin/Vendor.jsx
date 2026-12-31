@@ -1,6 +1,13 @@
+import DelayInfo from "../DelayInfo";
+
 export function VendorInfo({ plan }) {
   if (!plan) return null;
-  if (plan.jenis === "tunda") return <strong>Penugasan ditunda</strong>;
+  if (plan.jenis === "tunda") return (
+    <div className="stack">
+      <strong>Penugasan ditunda</strong>
+      <DelayInfo delay={plan} />
+    </div>
+  );
   return (
     <div className="stack" style={{ overflowWrap: "anywhere" }}>
       <strong>Teknisi eksternal · {plan.nama}</strong>

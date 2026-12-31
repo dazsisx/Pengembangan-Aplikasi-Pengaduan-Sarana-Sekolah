@@ -20,6 +20,8 @@ test('Alur Facilink', async (t) => {
   await db.exec(await readFile("migrations/supabase/008_completion_photos.sql", "utf8"));
   await db.exec(await readFile('migrations/supabase/010_daily_attendance.sql', 'utf8'));
   await db.exec(await readFile('migrations/supabase/011_assignment.sql', 'utf8'));
+  await db.exec(await readFile('migrations/supabase/012_delay.sql', 'utf8'));
+  const delay = { jenis: 'tunda', alasan: 'Menunggu suku cadang', tanggal: '2099-01-02' };
   function photo(fields = {}) {
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) form.set(key, value);
@@ -451,7 +453,7 @@ test('Alur Facilink', async (t) => {
         assert.equal(row.rencana, undefined);
         assert(!JSON.stringify(row).includes(rencana.kontak));
       }
-      await api(admin, edit, 'PATCH', { rencana: { jenis: 'tunda' } });
+      await api(admin, edit, 'PATCH', { rencana: delay });
       assert.equal((await api(a, detail)).penanganan, 'tunda');
       await api(admin, detail + '/status', 'PATCH', { status: 'diproses', pesan: 'Mulai' }, 400);
       await api(admin, edit, 'PATCH', { petugas_id: staff.id });
@@ -467,10 +469,19 @@ test('Alur Facilink', async (t) => {
     const assign = (rencana, code = 200) =>
       api(admin, 'admin/' + detail, 'PATCH', { rencana }, code);
     await api(admin, detail + '/status', 'PATCH', { status: 'diverifikasi', pesan: 'Diterima' });
-    await assign({ jenis: 'tunda' });
+    await assign({ ...delay, alasan: '  ' }, 400);
+    await assign({ ...delay, tanggal: '2000-01-01' }, 400);
+    await assign({ ...delay, tanggal: '2099-02-30' }, 400);
+    await assign(delay);
+    await assign({ ...delay, alasan: 'Menunggu teknisi', kontak: 'Rahasia' });
+    for (const row of [await api(a, detail), (await api(a, 'laporan')).find(r => r.id === job.id)]) {
+      assert.deepEqual(row.penundaan, { alasan: 'Menunggu teknisi', tanggal: delay.tanggal });
+      assert.equal(row.rencana, undefined);
+    }
     await assign({ jenis: 'eksternal', nama: 'Vendor', kontak: '0812345678', tanggal: '2030-02-12' });
     await api(admin, detail + '/status', 'PATCH', { status: 'diproses', pesan: 'Mulai' });
-    await assign({ jenis: 'tunda' }, 409);
+    await assign(delay, 409);
+    assert.equal((await api(a, detail)).penundaan, null);
     await api(admin, detail + '/status', 'PATCH', photo({ status: 'selesai', pesan: 'Selesai' }));
     const result = await api(a, detail);
     assert.equal(result.status, 'selesai');

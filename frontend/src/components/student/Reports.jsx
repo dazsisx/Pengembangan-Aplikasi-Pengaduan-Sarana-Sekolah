@@ -1,3 +1,4 @@
+import DelayInfo from "../DelayInfo";
 import { facilityTitle } from "./facility";
 import { suggestTitle } from "./title.mjs";
 import { categoryFor } from "./category.mjs";
@@ -92,6 +93,7 @@ export function Reports({ arg, go, version, rooms }) {
                 <span>
                   {date(r.dibuat)} • {r.dukungan} dukungan
                 </span>
+                <DelayInfo delay={r.penundaan} />
                 <Progress status={r.status} />
                 <button onClick={() => go("Detail", r.id)}>Lihat detail</button>
               </article>
@@ -299,6 +301,7 @@ export function Detail(props) {
         <h2>{r.judul}</h2>
         <p>{r.deskripsi}</p>
         {r.lokasi} • {date(r.dibuat, true)}
+        <DelayInfo delay={r.penundaan} />
         <Progress status={r.status} />
         <Photos urls={r.foto} />
       </section>
