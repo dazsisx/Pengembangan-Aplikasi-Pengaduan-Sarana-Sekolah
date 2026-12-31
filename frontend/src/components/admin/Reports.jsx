@@ -655,7 +655,7 @@ export function Detail({ arg: id, run, go, version }) {
               )}
               </> : <>
                 {mode === "eksternal"
-                  ? <VendorForm formRef={planForm} plan={r.rencana || {}} />
+                  ? <VendorForm formRef={planForm} plan={r.penanganan === "eksternal" ? r.rencana : undefined} />
                   : <DelayForm
                       formRef={planForm}
                       plan={r.penanganan === "tunda" ? r.rencana : null}

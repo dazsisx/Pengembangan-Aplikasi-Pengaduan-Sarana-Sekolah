@@ -16,10 +16,10 @@ function plan(v) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) || !Number.isFinite(Date.parse(tanggal)) ||
       new Date(tanggal).toISOString().slice(0, 10) !== tanggal)
     fail(400, 'Periksa estimasi tanggal penanganan');
+  const perubahan = v.perubahan == null ? undefined : text(v.perubahan, 500);
   if (v.jenis === 'tunda') {
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date());
     if (tanggal < today) fail(400, 'Estimasi penanganan tidak boleh sebelum hari ini (WIB)');
-    const perubahan = v.perubahan == null ? undefined : text(v.perubahan, 500);
     return { jenis: 'tunda', alasan: text(v.alasan, 500), tanggal, perubahan };
   }
   const kontak = text(v.kontak, 32);
@@ -28,7 +28,7 @@ function plan(v) {
   const biaya = v.biaya ?? null;
   if (biaya !== null && (!Number.isSafeInteger(biaya) || biaya < 0))
     fail(400, 'Biaya harus berupa rupiah bulat positif atau nol');
-  return { jenis: v.jenis, nama: text(v.nama), kontak, tanggal, biaya,
+  return { jenis: v.jenis, nama: text(v.nama), kontak, tanggal, biaya, perubahan,
     catatan: v.catatan ? text(v.catatan, 1000) : '' };
 }
 function flag(v) {
@@ -200,8 +200,8 @@ export function administration(app, { query, one }) {
         fail(409, 'Jalankan SQL 012 agar siswa bisa melihat detail penundaan');
       if (v.rencana.jenis === 'tunda' && report.status !== 'diverifikasi')
         fail(409, 'Penundaan hanya tersedia setelah verifikasi dan sebelum proses dimulai');
-      if (v.rencana.jenis === 'tunda' && report.penundaan?.tanggal &&
-          report.penundaan.tanggal !== v.rencana.tanggal && !v.rencana.perubahan)
+      if (report.penanganan === v.rencana.jenis && report.rencana?.tanggal &&
+          report.rencana.tanggal !== v.rencana.tanggal && !v.rencana.perubahan)
         fail(400, 'Isi alasan perubahan tanggal estimasi');
       v.petugas_id = null;
     }

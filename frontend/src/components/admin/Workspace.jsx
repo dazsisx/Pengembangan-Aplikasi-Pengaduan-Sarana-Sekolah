@@ -27,7 +27,9 @@ function NoticeText({ notice: n }) {
       <br />
       {code(n)} · {n.judul} · Estimasi {date}
       <br />
-      <small>Laporan masih ditunda. Tentukan petugas atau perbarui estimasi.</small>
+      <small>{n.penanganan === "eksternal"
+        ? "Teknisi eksternal · Konfirmasi progres perbaikan atau perbarui estimasi."
+        : "Laporan masih ditunda. Tentukan petugas atau perbarui estimasi."}</small>
     </>
   );
 }

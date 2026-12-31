@@ -272,6 +272,7 @@ function Profile({ stats: s, user, go, logout }) {
   );
 }
 const scheduleLabels = {
+  vendor_ditugaskan: "Teknisi eksternal ditugaskan",
   ditunda: "Penugasan ditunda",
   jadwal_diubah: "Jadwal penanganan diperbarui",
   terlambat: "Penanganan melewati estimasi",

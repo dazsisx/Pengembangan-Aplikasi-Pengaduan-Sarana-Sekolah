@@ -86,7 +86,7 @@ export default function Dashboard({ go, version, admin }) {
             {d.terlambat} laporan melewati estimasi penanganan
           </strong>
           {d.terlambat > 0 && (
-            <div>Buka Notifikasi untuk menindaklanjuti laporan yang masih ditunda.</div>
+            <div>Buka Notifikasi untuk menindaklanjuti penundaan dan perbaikan teknisi eksternal.</div>
           )}
         </section>
       )}

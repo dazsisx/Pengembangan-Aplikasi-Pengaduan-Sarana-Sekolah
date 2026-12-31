@@ -4,7 +4,7 @@ Gunakan Node 24 dari folder backend. Server mengakses PostgreSQL Supabase melalu
 
 ## Konfigurasi
 
-1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 014_student_notices.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 013, cukup jalankan 014 sebelum memulai backend baru. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
+1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 015_vendor.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 014, cukup jalankan 015 sebelum memulai backend baru. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
 2. Jalankan npm install. Repo lama melacak node_modules, jadi periksa perubahan Git sebelum commit.
 3. Salin .env.example ke .env (PowerShell di Windows menggunakan perintah di bawah). Jika .env sudah ada, jangan timpa file tersebut. Semua rahasia hanya untuk backend.
 4. Isi SUPABASE_URL (Project URL HTTPS) dan SUPABASE_SECRET_KEY (sb_secret_...) dari proyek yang sama. Aktifkan Data API untuk public. Fungsi public.facilink_api hanya untuk service_role. Jangan masukkan secret key ke web atau mobile.
@@ -101,3 +101,6 @@ Jalankan 013_reminders.sql sesudah 012. Saat admin membuka aplikasi, API notifik
 
 ### Notifikasi penundaan siswa
 Jalankan 014_student_notices.sql setelah 013. Perubahan tanggal penundaan wajib menyertakan rencana.perubahan (1–500 karakter). Hanya pelapor menerima pemberitahuan penundaan, perubahan tanggal, keterlambatan (sekali per laporan dan tanggal WIB), serta kelanjutan penanganan. Keterlambatan diperiksa saat membaca notifikasi dan saat penugasan berubah.
+
+### Estimasi teknisi eksternal
+Jalankan 015_vendor.sql sesudah 014. Selama laporan diverifikasi atau diproses, estimasi teknisi eksternal mengikuti pengingat WIB yang sama dengan penundaan. Perubahan tanggal vendor memerlukan rencana.perubahan (1–500 karakter) yang dibaca siswa. Kontak, biaya dan catatan vendor tetap internal. Pengingat berhenti saat selesai atau dialihkan, dan jadwal baru berlaku jika ada.

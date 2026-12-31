@@ -23,6 +23,7 @@ test('Alur Facilink', async (t) => {
   await db.exec(await readFile('migrations/supabase/012_delay.sql', 'utf8'));
   await db.exec(await readFile('migrations/supabase/013_reminders.sql', 'utf8'));
   await db.exec(await readFile('migrations/supabase/014_student_notices.sql', 'utf8'));
+  await db.exec(await readFile('migrations/supabase/015_vendor.sql', 'utf8'));
   const delay = { jenis: 'tunda', alasan: 'Menunggu suku cadang', tanggal: '2099-01-02' };
   function photo(fields = {}) {
     const form = new FormData();
@@ -524,6 +525,30 @@ test('Alur Facilink', async (t) => {
     assert.deepEqual(await reminders(), []);
     assert.equal(await countLate(), 0);
     await api(admin, detail + '/status', 'PATCH', { status: 'diproses', pesan: 'Mulai' });
+    const vendor = { jenis: 'eksternal', nama: 'Vendor', kontak: '0812345678', catatan: 'Rahasia', tanggal: day(1) };
+    await assign(vendor, 400);
+    await assign({ ...vendor, perubahan: '  ' }, 400);
+    await assign({ ...vendor, perubahan: 'Suku cadang tersedia' });
+    assert.equal((await reminders())[0].jenis, 'penanganan_besok');
+    assert.equal((await reminders())[0].penanganan, 'eksternal');
+    assert.equal((await noticesFor('vendor_ditugaskan')).length, 1);
+    assert.equal((await noticesFor('vendor_ditugaskan', b)).length, 0);
+    const changes = await noticesFor('jadwal_diubah');
+    assert.match(changes[0].pesan, /Suku cadang tersedia/);
+    assert(!JSON.stringify(changes).includes(vendor.kontak));
+    assert(!JSON.stringify(changes).includes(vendor.catatan));
+    await assign(vendor);
+    assert.equal((await noticesFor('jadwal_diubah')).length, changes.length);
+    await assign({ ...vendor, tanggal: day(0), perubahan: 'Jadwal maju' });
+    assert.equal((await reminders())[0].jenis, 'penanganan_hari_ini');
+    await db.exec('reset role');
+    await db.query("update facilink.penugasan set rencana=jsonb_set(rencana,'{tanggal}',to_jsonb($1::text)) where laporan_id=$2 and rencana->>'jenis'='eksternal'", [day(-2), job.id]);
+    await db.exec('set role service_role');
+    assert.equal(await countLate(), 1);
+    assert.equal((await reminders())[0].jenis, 'melewati_estimasi');
+    const vendorLate = await noticesFor('terlambat');
+    assert.equal(vendorLate.length, 1);
+    await api(a, 'notifikasi/' + vendorLate[0].id, 'PATCH', {});
     await assign(delay, 409);
     assert.equal((await noticesFor('dilanjutkan')).length, 1);
     assert.equal((await noticesFor('terlambat')).length, 0);
@@ -533,6 +558,9 @@ test('Alur Facilink', async (t) => {
     assert.equal(result.status, 'selesai');
     assert.equal(result.rencana, undefined);
     assert.equal((await api(admin, detail)).rencana.nama, 'Vendor');
+    assert.deepEqual(await reminders(), []);
+    assert.equal(await countLate(), 0);
+    assert.equal((await noticesFor('terlambat')).length, 0);
   });
   await t.test(
     'Admin: master, visibilitas lokasi, histori, pengaturan',
