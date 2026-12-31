@@ -77,6 +77,19 @@ export function reports(app, { query, one, images }) {
     );
   });
 
+  app.post('/api/laporan/:id/foto-sesudah', admin, upload, async (req, res) => {
+    const files = req.files || [];
+    if (!files.length) fail(400, 'Pilih foto hasil perbaikan');
+    const completion = id(req.body.penyelesaian_id);
+    const row = await withPhotos(images, files, async (photos) => {
+      const result = await one('admin.completion_photos', [
+        req.user.id, req.params.id, completion, photos,
+      ]);
+      if (!result) fail(409, 'Periksa status laporan dan batas tiga foto perbaikan');
+      return result;
+    });
+    res.json(row);
+  });
   app.patch('/api/laporan/:id/status', admin, upload, async (req, res) => {
     const status = text(req.body.status);
     if (!Object.hasOwn(transitions, status)) fail(400, 'Status tidak valid');

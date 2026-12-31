@@ -1,3 +1,4 @@
+import { Upload } from "../ui/Upload";
 import Denah, { ReportRoute } from "../denah/Denah";
 import { useState } from "react";
 import {
@@ -100,7 +101,31 @@ function Column({ status, go, filters, version }) {
     </div>
   );
 }
-function MapView({ filters, go, version }) {
+function Rename({ kind, id, name, run, label }) {
+  return (
+    <form
+      className="row"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const nama = new FormData(e.currentTarget).get("nama").trim();
+        if (nama && nama !== name)
+          run(() => request("admin/" + kind + "/" + id, "PATCH", { nama }));
+      }}
+    >
+      <Field
+        label={label}
+        name="nama"
+        required
+        maxLength={120}
+        defaultValue={name}
+      />
+      <button type="submit">
+        Simpan nama {kind === "lokasi" ? "lokasi" : "gedung"}
+      </button>
+    </form>
+  );
+}
+function MapView({ filters, go, version, run }) {
   const { data, error } = useData("peta?" + query(filters), version);
   const [selected, set] = useState(null);
   const room = selected && data?.find((r) => r.id === selected.id);
@@ -137,7 +162,26 @@ function MapView({ filters, go, version }) {
       </details>
       {room && (
         <section className="k">
-          <h2>{room?.nama || "Ruangan"}</h2>
+          <h2>{room.nama}</h2>
+          <Rename
+            key={"l" + room.id + room.nama}
+            kind="lokasi"
+            id={room.id}
+            name={room.nama}
+            run={run}
+            label="Nama ruangan atau fasilitas"
+          />
+          {room.gedung_id && (
+            <Rename
+              key={"g" + room.gedung_id + room.gedung}
+              kind="gedung"
+              id={room.gedung_id}
+              name={room.gedung}
+              run={run}
+              label="Nama gedung"
+            />
+          )}
+          <h3>Laporan lokasi ini</h3>
           {room &&
             (!reports.data ? (
               <Loading error={reports.error} />
@@ -161,11 +205,17 @@ function MapView({ filters, go, version }) {
     </>
   );
 }
-export default function Reports({ arg = {}, go, view, version }) {
+export default function Reports({
+  arg = {},
+  go,
+  view,
+  version,
+  run,
+  map = false,
+}) {
   const [f, set] = useState(arg),
     [page, paginate] = useState(1);
-  const board = view === "Penugasan",
-    map = view === "Denah Sekolah";
+  const board = view === "Penugasan";
   const opts = useOptions(
     map
       ? "gedung lantai"
@@ -256,7 +306,7 @@ export default function Reports({ arg = {}, go, view, version }) {
       </div>
       {opts.error && <Loading error={opts.error} />}
       {map ? (
-        <MapView key={q} filters={f} go={go} version={version} />
+        <MapView run={run} key={q} filters={f} go={go} version={version} />
       ) : board ? (
         <Board
           key={q}
@@ -338,6 +388,7 @@ export function Detail({ arg: id, run, go, version }) {
   const staff = useOptions("petugas", version);
   const [text, set] = useState("");
   const [files, upload] = useState([]);
+  const [photoError, warn] = useState("");
   if (!r)
     return (
       <>
@@ -368,7 +419,27 @@ export function Detail({ arg: id, run, go, version }) {
         }
         return request(path + "/status", "PATCH", form);
       },
-      () => set(""),
+      () => {
+        set("");
+        if (status === "selesai") {
+          upload([]);
+          warn("");
+        }
+      },
+    );
+  }
+  const completion = r.histori.findLast((h) => h.status === "selesai");
+  const remaining = 3 - (r.sesudah?.length || 0);
+  function appendPhotos() {
+    const form = new FormData();
+    form.set("penyelesaian_id", completion.id);
+    files.forEach((file) => form.append("foto", file));
+    run(
+      () => request(path + "/foto-sesudah", "POST", form),
+      () => {
+        upload([]);
+        warn("");
+      },
     );
   }
   const reviews = r.histori.filter((h) => h.rating);
@@ -379,6 +450,7 @@ export function Detail({ arg: id, run, go, version }) {
       </button>
       {map.data ? (
         <ReportRoute
+          locations={map.data}
           location={map.data.find(
             (row) => String(row.id) === String(r.lokasi_id),
           )}
@@ -406,6 +478,11 @@ export function Detail({ arg: id, run, go, version }) {
               <div>
                 <h2>Sesudah</h2>
                 <Photos urls={r.sesudah} />
+                {waiting || r.status === "diverifikasi" ? (
+                  <small>
+                    Unggah foto hasil perbaikan saat laporan diproses.
+                  </small>
+                ) : null}
               </div>
             </div>
           </section>
@@ -502,19 +579,39 @@ export function Detail({ arg: id, run, go, version }) {
               Mulai proses
             </button>
           )}
-          {r.status === "diproses" && (
-            <>
-              <Field
-                label="Foto hasil perbaikan (wajib)"
-                type="file"
-                multiple
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => upload([...e.target.files])}
+          {(r.status === "diproses" ||
+            (r.status === "selesai" && completion && remaining > 0)) && (
+            <div className="stack repairPhotos">
+              <h3>
+                {r.status === "diproses"
+                  ? "Foto hasil perbaikan"
+                  : "Tambah foto sesudah"}
+              </h3>
+              <Upload
+                files={files}
+                set={upload}
+                tell={warn}
+                required={r.status === "diproses"}
+                limit={r.status === "diproses" ? 3 : remaining}
               />
-              <button className="primary" onClick={() => send(null, "selesai")}>
-                Selesaikan laporan
-              </button>
-            </>
+              {photoError && <p role="alert">{photoError}</p>}
+              {r.status === "diproses" ? (
+                <button
+                  className="primary"
+                  onClick={() => send(null, "selesai")}
+                >
+                  Selesaikan laporan
+                </button>
+              ) : (
+                <button
+                  disabled={!files.length}
+                  className="primary"
+                  onClick={appendPhotos}
+                >
+                  Simpan foto sesudah
+                </button>
+              )}
+            </div>
           )}
         </section>
       </div>

@@ -500,3 +500,21 @@
   display: block;
   padding: 10px;
 }
+
+.desk .repairPhotos .drop {
+  padding: 16px;
+  border: 2px dashed #8091ae;
+  border-radius: 12px;
+  background: #f7f9fc;
+  cursor: pointer;
+}
+.desk .repairPhotos input {
+  max-width: 100%;
+  padding: 6px;
+}
+.desk .repairPhotos .previews img {
+  display: block;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 6px;
+}

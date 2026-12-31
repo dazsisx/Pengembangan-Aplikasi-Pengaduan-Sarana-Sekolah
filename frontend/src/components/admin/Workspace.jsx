@@ -201,12 +201,7 @@ export default function Workspace({ name, logout }) {
             <Dashboard key={key} {...props} />
           ) : view === "Detail" ? (
             <Detail key={key} {...props} />
-          ) : [
-              "Laporan",
-              "Rekap Laporan",
-              "Penugasan",
-              "Denah Sekolah",
-            ].includes(view) ? (
+          ) : ["Laporan", "Rekap Laporan", "Penugasan"].includes(view) ? (
             <Reports key={key} {...props} />
           ) : (
             <Manage key={key} {...props} />

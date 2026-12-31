@@ -11,7 +11,7 @@ export function suggestTitle(description) {
     .replace(/(\w)nya\b/g, "$1")
     .replace(/\b(?:ga|gak|gk|ngga|nggak|enggak|tdk)(?=bisa|\b)/g, "tidak ")
     .replace(/ +/g, " ")
-    .replace(/\btidak (?:bisa )?(?:nyala|menyala|hidup)\b/g, "tidak menyala")
+    .replace(/\btidak (?:(?:bisa|mau) )?(?:nyala|menyala|hidup)\b/g, "tidak menyala")
     .replace(/\b(?:kedap kedip|kelap kelip|kedip kedip)\b/g, "berkedip")
     .replace(/\bkran\b/g, "keran")
     .replace(/\bprojektor\b/g, "proyektor");

@@ -8,10 +8,6 @@ export const icon = {
     "M14 6a4 4 0 0 0 5 5l-9 9-4-4z",
     "M14 6a4 4 0 0 1 6-1l-3 3 2 2 1-1a4 4 0 0 1-5 3l-8 8-3-3 8-8a4 4 0 0 1 2-3z",
   ],
-  "Denah Sekolah": [
-    "M3 6l6-2v14l-6 2z",
-    "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14",
-  ],
   Ulasan: [
     "M12 3l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z",
     "M12 3l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z",
@@ -43,10 +39,7 @@ export const icon = {
   ],
 };
 export const groups = [
-  [
-    "MENU UTAMA",
-    ["Dashboard", "Laporan", "Penugasan", "Denah Sekolah", "Ulasan"],
-  ],
+  ["MENU UTAMA", ["Dashboard", "Laporan", "Penugasan", "Ulasan"]],
   [
     "MANAJEMEN DATA",
     ["Data Siswa", "Data Petugas", "Kategori", "Gedung & Ruangan"],

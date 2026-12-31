@@ -1,3 +1,4 @@
+import Reports from "./Reports";
 import { activity } from "./ui";
 import { useState } from "react";
 import {
@@ -160,7 +161,7 @@ function Settings({ arg, version, admin, rename, run, logout }) {
 }
 function Student({ student, go, back }) {
   const tabs = ["Profil", "Histori Laporan", "Pencapaian"];
-  const [tab, set] = useState(tabs[0]),
+  const [tab, set] = useState("Gedung"),
     [page, paginate] = useState(1);
   const { data, error } = useData(
     "laporan?" + query({ nis: student.login, page }),
@@ -437,14 +438,22 @@ function Records({ kind, version, run, go }) {
   );
 }
 export default function Manage(props) {
-  const tabs = ["Gedung", "Lantai", "Ruangan", "Pemetaan kelas"];
-  const [tab, set] = useState(tabs[0]);
+  const tabs = ["Denah", "Gedung", "Lantai", "Ruangan", "Pemetaan kelas"];
+  const [tab, set] = useState("Gedung");
   if (props.view === "Pengaturan") return <Settings {...props} />;
   const building = props.view === "Gedung & Ruangan";
   return (
     <>
       {building && <Tabs names={tabs} current={tab} select={set} />}
-      <Records key={tab} kind={keys[building ? tab : props.view]} {...props} />
+      {building && tab === "Denah" ? (
+        <Reports {...props} map />
+      ) : (
+        <Records
+          key={tab}
+          kind={keys[building ? tab : props.view]}
+          {...props}
+        />
+      )}
     </>
   );
 }

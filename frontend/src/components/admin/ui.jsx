@@ -197,6 +197,7 @@ const activities = {
   map_class: "Memetakan kelas",
   map_room: "Memetakan ruangan",
   transition: "Mengubah status laporan",
+  completion_photos: "Menambahkan foto sesudah perbaikan",
   feedback: "Mengirim umpan balik",
   request_evidence: "Meminta bukti tambahan",
 };

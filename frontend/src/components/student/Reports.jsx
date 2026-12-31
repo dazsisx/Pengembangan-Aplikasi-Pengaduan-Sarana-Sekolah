@@ -1,3 +1,4 @@
+import { categoryFor } from "./category.mjs";
 import { useState } from "react";
 import Image from "next/image";
 import { Empty } from "./Artwork";
@@ -15,7 +16,8 @@ import {
   query,
   statusList,
 } from "./ui";
-import { Location, TextFields, Upload } from "./Create";
+import { Upload } from "../ui/Upload";
+import { Location, TextFields } from "./Create";
 
 export function Reports({ arg, go, version, rooms }) {
   const [filters, set] = useState({ status: arg || "" }),
@@ -267,7 +269,13 @@ export function Detail(props) {
   }
   function save(e) {
     e.preventDefault();
-    const { judul, deskripsi, kategori_id, lokasi_id } = edit;
+    const { judul, deskripsi, lokasi_id } = edit;
+    const kategori_id =
+      deskripsi.trim() === r.deskripsi
+        ? r.kategori_id
+        : categoryFor(deskripsi, props.categories)?.id;
+    if (!kategori_id)
+      return tell("Kategori belum tersedia. Hubungi admin sekolah.");
     run(
       () => api(path, "PUT", { judul, deskripsi, kategori_id, lokasi_id }),
       () => {
@@ -313,8 +321,8 @@ export function Detail(props) {
             <form className="k stack" onSubmit={save}>
               <TextFields values={edit} set={set} />
               <Location {...props} values={edit} set={set} />
-              Foto awal belum bisa diganti. Mengubah lokasi akan menghapus
-              dukungan.
+              Foto awal belum bisa diganti. Perubahan lokasi atau kategori
+              otomatis akan menghapus dukungan.
               <button className="gold">Simpan perubahan</button>
             </form>
           )}

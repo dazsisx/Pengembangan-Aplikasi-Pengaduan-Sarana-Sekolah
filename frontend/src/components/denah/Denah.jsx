@@ -28,6 +28,7 @@ export default function Denah({ locations, selected, onSelect, inspect }) {
     [locations],
   );
   const record = byCode.get(code);
+  const nameOf = (key) => byCode.get(key)?.nama || items[key]?.name;
   function pick(key) {
     set(key);
     over("");
@@ -39,9 +40,7 @@ export default function Denah({ locations, selected, onSelect, inspect }) {
   const term = search.toLowerCase().trim().replaceAll("_", " ");
   const results = codes.filter((k) =>
     term
-      ? (items[k].name + " " + k.replaceAll("_", " "))
-          .toLowerCase()
-          .includes(term)
+      ? (nameOf(k) + " " + k.replaceAll("_", " ")).toLowerCase().includes(term)
       : room
         ? items[k].room === room
         : items[k].file && (!floor || items[k].floor === floor),
@@ -59,7 +58,7 @@ export default function Denah({ locations, selected, onSelect, inspect }) {
         onClick={() => pick(k)}
       >
         {inspect && <i style={{ background: statusColor(r) }} />}
-        {obj.name}
+        {nameOf(k)}
         <small>{obj.floor ? "Lt. " + obj.floor : "Luar"}</small>
       </button>
     );
@@ -105,7 +104,7 @@ export default function Denah({ locations, selected, onSelect, inspect }) {
             locations={inspect ? byCode : null}
           />
           <span className={s.hint}>
-            {items[hover]?.name ||
+            {nameOf(hover) ||
               "Seret untuk memutar · Gulir untuk zoom · Klik kanan untuk geser"}
           </span>
         </div>
@@ -115,7 +114,7 @@ export default function Denah({ locations, selected, onSelect, inspect }) {
               <small>
                 {current.kind} · {code}
               </small>
-              <h3>{current.name}</h3>
+              <h3>{nameOf(code)}</h3>
               {record ? (
                 <>
                   {inspect ? (
@@ -175,18 +174,20 @@ export default function Denah({ locations, selected, onSelect, inspect }) {
 }
 
 function ignore() {}
-export function ReportRoute({ location }) {
+export function ReportRoute({ location, locations }) {
   const [reset, restart] = useState(0);
   const item = items[location?.kode_objek];
   const code = item?.room || location?.kode_objek;
   const route = useMemo(() => (items[code] ? routeTo(code) : null), [code]);
   if (!route) return <p>Lokasi ini belum terhubung ke denah.</p>;
   const dest = items[code];
+  const name =
+    locations.find((row) => row.kode_objek === code)?.nama || dest.name;
   return (
     <section className={s.map}>
       <div className={s.bar}>
         <strong>
-          <MapPin size={17} /> {dest.name} ·{" "}
+          <MapPin size={17} /> {name} ·{" "}
           {dest.floor ? "Lantai " + dest.floor : "Area luar"}
         </strong>
         <button onClick={() => restart((v) => v + 1)}>Reset kamera</button>
@@ -197,7 +198,7 @@ export function ReportRoute({ location }) {
       <div className={s.legend}>
         <i style={{ background: "#1261db" }} />
         Ruang FaciLink → {route.via} → <i style={{ background: "#e23739" }} />
-        {dest.name}
+        {name}
         {route.distance > 0 && <span>· ±{Math.round(route.distance)} m</span>}
       </div>
     </section>

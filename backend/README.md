@@ -4,7 +4,7 @@ Gunakan Node 24 dari folder backend. Server mengakses PostgreSQL Supabase melalu
 
 ## Konfigurasi
 
-1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 007_admin.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 006, cukup jalankan 007 sebelum memulai backend baru. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
+1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 008_completion_photos.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 007, cukup jalankan 008 sebelum memulai backend baru. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
 2. Jalankan npm install. Repo lama melacak node_modules, jadi periksa perubahan Git sebelum commit.
 3. Salin .env.example ke .env (PowerShell di Windows menggunakan perintah di bawah). Jika .env sudah ada, jangan timpa file tersebut. Semua rahasia hanya untuk backend.
 4. Isi SUPABASE_URL (Project URL HTTPS) dan SUPABASE_SECRET_KEY (sb_secret_...) dari proyek yang sama. Aktifkan Data API untuk public. Fungsi public.facilink_api hanya untuk service_role. Jangan masukkan secret key ke web atau mobile.
@@ -84,3 +84,7 @@ Pertahankan 001. Hentikan API versi lama selama migrasi.
 - Admin PATCH /api/laporan/:id/status dengan multipart status=selesai, pesan dan 1–3 foto hasil (maksimal 5 MiB per file). Format foto sama dengan laporan awal.
 - GET /api/laporan/:id memuat foto awal pada foto, hasil terakhir pada sesudah dan seluruh siklus pada histori. Gunakan id entri histori selesai terbaru sebagai penyelesaian_id.
 - Siswa pemilik POST /api/laporan/:id/ulasan, contoh JSON {"penyelesaian_id":12,"rating":4,"komentar":"Sudah menyala","beres":true}. Rating 1–5 dan komentar wajib. Jika beres bernilai false, status kembali diproses dan komentar tercatat untuk admin. Hanya satu ulasan per siklus.
+
+### Foto tambahan dan petugas
+
+Jalankan `migrations/supabase/008_completion_photos.sql` setelah migrasi 007. Migrasi ini menambahkan tiga petugas contoh jika namanya belum terdaftar dan mengizinkan admin menambahkan foto pada penyelesaian terakhir. Total maksimal tiga foto per penyelesaian.

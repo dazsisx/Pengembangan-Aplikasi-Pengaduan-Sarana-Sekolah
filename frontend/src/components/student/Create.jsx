@@ -1,82 +1,11 @@
+import { categoryFor } from "./category.mjs";
 import { suggestTitle } from "./title.mjs";
 import Denah from "../denah/Denah";
-import { useState, useEffect } from "react";
-import Image from "next/image";
+import { useState } from "react";
+import { Upload } from "../ui/Upload";
 import { api, useResource, Loading, Select, Status, number } from "./ui";
 import { Success } from "./Artwork";
 
-function Preview({ file, remove }) {
-  const [url, set] = useState("");
-  useEffect(() => {
-    const reader = new FileReader();
-    reader.onload = () => set(reader.result);
-    reader.readAsDataURL(file);
-    return () => reader.abort();
-  }, [file]);
-  return (
-    <div>
-      {url && (
-        <Image unoptimized src={url} width={110} height={90} alt={file.name} />
-      )}
-      <button type="button" onClick={remove}>
-        Hapus
-      </button>
-    </div>
-  );
-}
-export function Upload({ files, set, tell, required = false }) {
-  function add(list) {
-    const all = files.concat([...list]);
-    if (
-      all.length > 3 ||
-      all.some(
-        (f) =>
-          !["image/jpeg", "image/png", "image/webp"].includes(f.type) ||
-          f.size > 5242880,
-      )
-    )
-      return tell("Maksimal 3 foto JPG, PNG atau WebP, masing-masing 5 MiB.");
-    tell("");
-    set(all);
-  }
-  return (
-    <>
-      <label
-        className="drop"
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => {
-          e.preventDefault();
-          add(e.dataTransfer.files);
-        }}
-      >
-        Seret foto ke sini atau pilih file
-        <br />
-        <small>
-          {required ? "Wajib" : "Opsional"}, maksimal 3 foto JPG, PNG, atau
-          WebP, 5 MiB per foto
-        </small>
-        <input
-          type="file"
-          multiple
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            add(e.target.files);
-            e.target.value = "";
-          }}
-        />
-      </label>
-      <div className="row previews">
-        {files.map((file, i) => (
-          <Preview
-            file={file}
-            key={i + file.name}
-            remove={() => set(files.filter((_, j) => i !== j))}
-          />
-        ))}
-      </div>
-    </>
-  );
-}
 export function Location({ rooms, values: v, set }) {
   function choices(key, display, list) {
     return Array.from(
@@ -334,17 +263,14 @@ export default function Create(props) {
             e.preventDefault();
             if (!values.deskripsi.trim())
               return tell("Isi deskripsi kerusakan terlebih dahulu.");
-            // Existing reports and the similarity API require a category ID.
-            const fallback = props.categories.find(
-              (c) => c.nama.trim().toLowerCase() === "lainnya",
-            );
-            if (!fallback)
+            const category = categoryFor(values.deskripsi, props.categories);
+            if (!category)
               return tell(
                 "Kategori internal Lainnya belum tersedia. Hubungi admin sekolah.",
               );
             set({
               ...values,
-              kategori_id: fallback.id,
+              kategori_id: category.id,
               deskripsi: values.deskripsi.trim(),
             });
             move(2);

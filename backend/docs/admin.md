@@ -45,7 +45,7 @@ Semua path dalam tabel berawalan `/api/admin`. Gunakan JSON kecuali untuk impor.
 2. Periksa GET /api/laporan?status=menunggu. Untuk keadaan mendesak kirim `{"prioritas":"darurat"}` lewat PATCH /api/admin/laporan/:id. Pilihan lain adalah rendah, sedang dan tinggi. Status final tidak bisa ditugaskan atau diubah prioritasnya.
 3. Verifikasi melalui PATCH /api/laporan/:id/status dengan `{"status":"diverifikasi","pesan":"Sudah diperiksa"}`. Tambah petugas melalui POST /api/admin/petugas dengan `{"nama":"Petugas contoh","keahlian":"Kelistrikan"}`.
 4. Gunakan ID hasil langkah sebelumnya pada PATCH /api/admin/laporan/:id, misalnya `{"petugas_id":1,"catatan":"Periksa sakelar"}`. Penugasan hanya saat diverifikasi atau diproses. Ganti ID untuk mengalihkan tugas atau kirim null untuk melepasnya. Catatan penugasan hanya bagi admin. Gunakan endpoint umpan balik untuk mengirim pesan kepada siswa.
-5. Lanjutkan status diproses lalu selesai dengan bukti foto. Lihat README untuk aturan upload. Buka GET /api/laporan/:id untuk foto sebelum dan sesudah, histori serta ulasan.
+5. Lanjutkan status diproses lalu selesai dengan bukti foto. Untuk menambahkan foto sesudah selesai, gunakan POST /api/laporan/:id/foto-sesudah dengan multipart/form-data berisi penyelesaian_id dari histori selesai terakhir dan berkas foto pada field foto. Total maksimal tiga foto per penyelesaian. Lihat README untuk aturan upload. Buka GET /api/laporan/:id untuk foto sebelum dan sesudah, histori serta ulasan.
 
 ### Filter dan berkas
 

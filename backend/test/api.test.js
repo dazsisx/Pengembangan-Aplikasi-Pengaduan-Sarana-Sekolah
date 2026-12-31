@@ -17,6 +17,7 @@ test('Alur Facilink', async (t) => {
   for (const f of (await readdir('migrations/supabase')).sort())
     if (f.endsWith('.sql'))
       await db.exec(await readFile('migrations/supabase/' + f, 'utf8'));
+  await db.exec(await readFile("migrations/supabase/008_completion_photos.sql", "utf8"));
   function photo(fields = {}) {
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) form.set(key, value);
@@ -87,6 +88,7 @@ test('Alur Facilink', async (t) => {
   const login = async (login) =>
     (await api('', 'login', 'POST', { login, password })).token;
   const admin = await login('admin');
+  assert.equal((await api(admin, 'admin/petugas')).length, 3);
   for (const nis of ['001', '002'])
     await api(
       admin,
@@ -291,6 +293,15 @@ test('Alur Facilink', async (t) => {
       assert.match(detail.sesudah[0], /^signed\//);
       assert.match(detail.foto[0], /^signed\//);
       assert.notDeepEqual(detail.foto, detail.sesudah);
+      const append = url + '/foto-sesudah';
+      const proof = () => photo({ penyelesaian_id: first.id });
+      await api(a, append, 'POST', proof(), 403);
+      await api(admin, append, 'POST', proof());
+      await api(admin, append, 'POST', proof());
+      await api(admin, append, 'POST', proof(), 409);
+      const after = await api(a, url);
+      assert.equal(after.sesudah.length, 3);
+      assert.equal(after.sesudah[0], detail.sesudah[0]);
       const review = {
         penyelesaian_id: first.id,
         beres: false,
@@ -301,7 +312,9 @@ test('Alur Facilink', async (t) => {
       await api(a, url + '/ulasan', 'POST', { ...review, rating: 6 }, 400);
       await api(a, url + '/ulasan', 'POST', review, 201);
       assert.equal((await api(admin, url)).status, 'diproses');
+      await api(admin, append, 'POST', proof(), 409);
       const last = await finish();
+      await api(admin, append, 'POST', proof(), 409);
       await api(a, url + '/ulasan', 'POST', review, 409);
       const ok = {
         penyelesaian_id: last.id,
