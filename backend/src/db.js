@@ -29,7 +29,7 @@ export function rpcQuery(client) {
     });
     if (error)
       throw Object.assign(
-        new Error('Periksa Supabase URL, Secret Key dan migrasi 009'),
+        new Error('Periksa Supabase URL, Secret Key dan migrasi 010'),
         { code: error.code },
       );
     return data;

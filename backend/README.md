@@ -4,7 +4,7 @@ Gunakan Node 24 dari folder backend. Server mengakses PostgreSQL Supabase melalu
 
 ## Konfigurasi
 
-1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 009_staff_attendance.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 008, cukup jalankan 009 sebelum memulai backend baru. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
+1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 010_daily_attendance.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 009, cukup jalankan 010 sebelum memulai backend baru. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
 2. Jalankan npm install. Repo lama melacak node_modules, jadi periksa perubahan Git sebelum commit.
 3. Salin .env.example ke .env (PowerShell di Windows menggunakan perintah di bawah). Jika .env sudah ada, jangan timpa file tersebut. Semua rahasia hanya untuk backend.
 4. Isi SUPABASE_URL (Project URL HTTPS) dan SUPABASE_SECRET_KEY (sb_secret_...) dari proyek yang sama. Aktifkan Data API untuk public. Fungsi public.facilink_api hanya untuk service_role. Jangan masukkan secret key ke web atau mobile.
@@ -91,4 +91,4 @@ Jalankan `migrations/supabase/008_completion_photos.sql` setelah migrasi 007. Mi
 
 ### Kehadiran petugas
 
-Setelah migrasi 008, jalankan `migrations/supabase/009_staff_attendance.sql`. Admin mengatur Hadir atau Absen di Data Petugas. Nilai awal Hadir berlaku sampai diubah manual. Absen mencegah penugasan baru dan tidak mengubah tugas lama. Gunakan PATCH `/api/admin/petugas/:id` dengan `{"hadir":false}` untuk menandai absen atau `{"hadir":true}` untuk menandai hadir.
+Setelah 009, jalankan `migrations/supabase/010_daily_attendance.sql`. Konfirmasi Hadir atau Absen berlaku sampai 00.00 WIB. API mengembalikan hadir null jika tanggal_hadir bukan hari ini. Hanya petugas aktif yang dikonfirmasi hadir hari ini bisa menerima tugas baru. Tugas lama tetap tersimpan. Gunakan PATCH `/api/admin/petugas/:id` dengan `{"hadir":false}` untuk menandai absen atau `{"hadir":true}` untuk menandai hadir.

@@ -18,7 +18,7 @@ test('Alur Facilink', async (t) => {
     if (f.endsWith('.sql'))
       await db.exec(await readFile('migrations/supabase/' + f, 'utf8'));
   await db.exec(await readFile("migrations/supabase/008_completion_photos.sql", "utf8"));
-  await db.exec(await readFile('migrations/supabase/009_staff_attendance.sql', 'utf8'));
+  await db.exec(await readFile('migrations/supabase/010_daily_attendance.sql', 'utf8'));
   function photo(fields = {}) {
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) form.set(key, value);
@@ -350,7 +350,7 @@ test('Alur Facilink', async (t) => {
         201,
       );
       const attendance = 'admin/petugas/' + staff.id;
-      assert.equal(staff.hadir, true);
+      assert.equal(staff.hadir, null);
       await api(a, attendance, 'PATCH', { hadir: false }, 403);
       await api(admin, attendance, 'PATCH', { hadir: 'false' }, 400);
       const job = await api(a, 'laporan', 'POST', body, 201);
@@ -362,6 +362,16 @@ test('Alur Facilink', async (t) => {
         status: 'diverifikasi',
         pesan: 'Diterima',
       });
+      await api(admin, edit, 'PATCH', { petugas_id: staff.id }, 409);
+      for (const hadir of [true, false]) {
+        await api(admin, attendance, 'PATCH', { hadir });
+        await db.exec("reset role");
+        await db.query("update facilink.petugas set tanggal_hadir=(now() at time zone 'Asia/Jakarta')::date-1 where id=$1", [staff.id]);
+        await db.exec("set role service_role");
+        assert.equal((await api(admin, 'admin/petugas'))[0].hadir, null);
+        assert.equal((await api(admin, attendance, 'PATCH', { nama: 'Adi' })).hadir, null);
+        await api(admin, edit, 'PATCH', { petugas_id: staff.id }, 409);
+      }
       assert.equal((await api(admin, attendance, 'PATCH', { hadir: false })).hadir, false);
       await api(admin, edit, 'PATCH', { petugas_id: staff.id }, 409);
       await api(admin, attendance, 'PATCH', { hadir: true });

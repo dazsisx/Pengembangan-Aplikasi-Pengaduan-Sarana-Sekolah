@@ -13,8 +13,10 @@ test("Staff recommendations respect activity, specialities and workload", () => 
   ].map((keahlian, id) => ({
     id,
     keahlian,
+    hadir: true, tanggal_hadir: "2026-12-31",
     aktif: id !== 4,
     nama: "Test",
+    hadir: true, tanggal_hadir: "2026-12-31",
     tugas_aktif: id === 2 ? 3 : 0,
   }));
   const { recommended, options } = staffOptions(people, "Elektronik");
@@ -39,8 +41,9 @@ test("Use equipment when description doesn't identify the object", () => {
 
 test("Absent staff are hidden from recommendations and alternatives until present again", () => {
   const staff = [
-    { id: 1, aktif: true, hadir: false, keahlian: "Elektronik" },
-    { id: 2, aktif: true, hadir: true, keahlian: "Furnitur" },
+    { id: 1, aktif: true, tanggal_hadir: "2026-12-31", hadir: false, keahlian: "Elektronik" },
+    { id: 2, aktif: true, tanggal_hadir: "2026-12-31", hadir: true, keahlian: "Furnitur" },
+    { id: 3, aktif: true, tanggal_hadir: null, hadir: null, keahlian: "Elektronik" },
   ];
   assert.deepEqual(staffOptions(staff, "Elektronik"), {
     options: [staff[1]],

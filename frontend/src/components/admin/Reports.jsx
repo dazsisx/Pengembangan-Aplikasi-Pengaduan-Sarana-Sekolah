@@ -1,7 +1,8 @@
 import { staffOptions } from "./recommend.mjs";
 import { Upload } from "../ui/Upload";
 import Denah, { ReportRoute } from "../denah/Denah";
-import { useEffect, useState } from "react";
+import { useAttendance } from "./useAttendance";
+import { useState } from "react";
 import {
   Badge,
   Table,
@@ -386,16 +387,12 @@ export function Detail({ arg: id, run, go, version }) {
   const map = useData("peta", version);
   const path = "laporan/" + id;
   const { data: r, error } = useData(path, version);
-  const [refresh, reload] = useState(0);
-  useEffect(() => {
-    const update = () => reload((n) => n + 1);
-    window.addEventListener("focus", update);
-    return () => window.removeEventListener("focus", update);
-  }, []);
+  const { day, refresh } = useAttendance();
   const staff = useOptions("petugas", version + "-" + refresh);
   const [text, set] = useState("");
   const [files, upload] = useState([]);
-  const [pendingStaff, choose] = useState(null);
+  const [selection, choose] = useState(null);
+  const pendingStaff = selection?.day === day ? selection.id : null;
   const [assignmentError, showError] = useState("");
   const [photoError, warn] = useState("");
   if (!r)
@@ -568,7 +565,7 @@ export function Detail({ arg: id, run, go, version }) {
                     aria-pressed={selected}
                     onClick={() =>
                       waiting
-                        ? choose(selected ? null : p.id)
+                        ? choose(selected ? null : { day, id: p.id })
                         : edit({ petugas_id: selected ? null : p.id })
                     }
                   >
@@ -584,11 +581,11 @@ export function Detail({ arg: id, run, go, version }) {
               })}
               {assign &&
                 staff.petugas?.some(
-                  (p) => p.id === r.petugas_id && p.hadir === false,
+                  (p) => p.id === r.petugas_id && p.hadir !== true,
                 ) && (
                   <div role="status">
                     <p>
-                      {r.petugas} sedang absen. Pilih pengganti atau lepas
+                      {r.petugas} belum dikonfirmasi hadir hari ini. Pilih pengganti atau lepas
                       penugasan.
                     </p>
                     <button onClick={() => edit({ petugas_id: null })}>

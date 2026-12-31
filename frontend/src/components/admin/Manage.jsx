@@ -1,3 +1,4 @@
+import { useAttendance } from "./useAttendance";
 import { matchesSkill } from "./recommend.mjs";
 import Reports from "./Reports";
 import { activity } from "./ui";
@@ -259,7 +260,11 @@ function Records({ kind, version, run, go }) {
     [edit, select] = useState(null),
     [student, open] = useState(null);
   const path = "admin/" + kind;
-  const { data, error } = useData(path + "?" + query({ ...f, page }), version);
+  const { refresh } = useAttendance(kind === "petugas");
+  const { data, error } = useData(
+    path + "?" + query({ ...f, page }),
+    version + "-" + refresh,
+  );
   const cols = fields[kind];
   const isStudent = kind === "siswa",
     mapping = kind === "ruang-kelas";
@@ -478,7 +483,7 @@ function Records({ kind, version, run, go }) {
                       <select
                         key="attendance"
                         aria-label={"Kehadiran " + r.nama}
-                        disabled={r.hadir == null}
+                        disabled={r.tanggal_hadir === undefined}
                         value={r.hadir == null ? "" : String(r.hadir)}
                         onChange={(e) => {
                           const hadir = e.target.value === "true";
@@ -487,9 +492,11 @@ function Records({ kind, version, run, go }) {
                           );
                         }}
                       >
-                        {r.hadir == null && (
-                          <option value="">Perlu migrasi 009</option>
-                        )}
+                        <option value="" disabled>
+                          {r.tanggal_hadir === undefined
+                            ? "Perlu migrasi 010"
+                            : "Belum dikonfirmasi"}
+                        </option>
                         <option value="true">Hadir</option>
                         <option value="false">Absen</option>
                       </select>,
