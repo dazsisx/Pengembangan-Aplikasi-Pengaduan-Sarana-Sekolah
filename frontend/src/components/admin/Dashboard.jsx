@@ -80,6 +80,16 @@ export default function Dashboard({ go, version, admin }) {
           </select>
         </label>
       </section>
+      {d.terlambat != null && (
+        <section className={d.terlambat ? "k urgent" : "k"}>
+          <strong style={{ color: d.terlambat ? "#b42318" : undefined }}>
+            {d.terlambat} laporan melewati estimasi penanganan
+          </strong>
+          {d.terlambat > 0 && (
+            <div>Buka Notifikasi untuk menindaklanjuti laporan yang masih ditunda.</div>
+          )}
+        </section>
+      )}
       <div className="grid">
         {[
           ["Total laporan", "", d.total],

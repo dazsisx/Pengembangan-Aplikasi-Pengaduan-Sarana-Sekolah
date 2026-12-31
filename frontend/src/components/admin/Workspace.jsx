@@ -3,10 +3,34 @@ import { Wordmark } from "../ui/Brand";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { icon, groups, Bell } from "./Artwork";
-import { useData, request, Loading, Pager } from "./ui";
+import { useWibRefresh } from "./useWibRefresh";
+import { code, useData, request, Loading, Pager } from "./ui";
 import Dashboard from "./Dashboard";
 import Reports, { Detail } from "./Reports";
 import Manage from "./Manage";
+
+const reminderLabels = {
+  penanganan_besok: ["Jadwal penanganan besok", "#805400"],
+  penanganan_hari_ini: ["Jadwal penanganan hari ini", "#ae4600"],
+  melewati_estimasi: ["Penanganan melewati estimasi", "#b42318"],
+};
+
+function NoticeText({ notice: n }) {
+  const reminder = reminderLabels[n.jenis];
+  if (!reminder) return <>{n.jenis.replaceAll("_", " ")} · {n.judul}</>;
+  const date = new Date(n.estimasi).toLocaleDateString("id-ID", {
+    dateStyle: "long", timeZone: "Asia/Jakarta",
+  });
+  return (
+    <>
+      <strong style={{ color: reminder[1] }}>{reminder[0]}</strong>
+      <br />
+      {code(n)} · {n.judul} · Estimasi {date}
+      <br />
+      <small>Laporan masih ditunda. Tentukan petugas atau perbarui estimasi.</small>
+    </>
+  );
+}
 
 function Notifications({ go, run, version }) {
   const [only, setOnly] = useState(false),
@@ -54,8 +78,9 @@ function Notifications({ go, run, version }) {
           }
         >
           <span style={{ fontWeight: n.dibaca ? 400 : 700 }}>
-            {n.jenis.replaceAll("_", " ")} · {n.judul}
+            <NoticeText notice={n} />
           </span>
+          {n.estimasi && <strong>Lihat laporan</strong>}
         </button>
       ))}
       {!data.length && <p>Tidak ada notifikasi.</p>}
@@ -74,7 +99,9 @@ export default function Workspace({ name, logout }) {
     [busy, lock] = useState(false),
     [version, refresh] = useState(0),
     [admin, rename] = useState(name);
-  const unread = useData("admin/notifikasi?belum=true", version).data;
+  const { refresh: tick } = useWibRefresh(true, 60000);
+  const noticeVersion = [version, tick, notif].join("-");
+  const unread = useData("admin/notifikasi?belum=true", noticeVersion).data;
   function go(view, arg) {
     navigate({ view, arg, key: key + 1 });
     toggle(false);
@@ -196,9 +223,9 @@ export default function Workspace({ name, logout }) {
           </button>
         )}
         <main inert={busy} aria-busy={busy}>
-          {notif && <Notifications {...props} />}
+          {notif && <Notifications {...props} version={noticeVersion} />}
           {view === "Dashboard" ? (
-            <Dashboard key={key} {...props} />
+            <Dashboard key={key} {...props} version={version + "-" + tick} />
           ) : view === "Detail" ? (
             <Detail key={key} {...props} />
           ) : ["Laporan", "Rekap Laporan", "Penugasan"].includes(view) ? (

@@ -21,6 +21,7 @@ test('Alur Facilink', async (t) => {
   await db.exec(await readFile('migrations/supabase/010_daily_attendance.sql', 'utf8'));
   await db.exec(await readFile('migrations/supabase/011_assignment.sql', 'utf8'));
   await db.exec(await readFile('migrations/supabase/012_delay.sql', 'utf8'));
+  await db.exec(await readFile('migrations/supabase/013_reminders.sql', 'utf8'));
   const delay = { jenis: 'tunda', alasan: 'Menunggu suku cadang', tanggal: '2099-01-02' };
   function photo(fields = {}) {
     const form = new FormData();
@@ -478,7 +479,38 @@ test('Alur Facilink', async (t) => {
       assert.deepEqual(row.penundaan, { alasan: 'Menunggu teknisi', tanggal: delay.tanggal });
       assert.equal(row.rencana, undefined);
     }
+    const reminders = async () => (await api(admin, 'admin/notifikasi'))
+      .filter(n => n.hari && n.laporan_id === job.id);
+    const countLate = async () => (await api(admin, 'admin/dashboard')).terlambat;
+    assert.deepEqual(await reminders(), []);
+    const day = offset => new Date(Date.now() + 7 * 3600000 + offset * 86400000).toISOString().slice(0, 10);
+    await assign({ ...delay, tanggal: day(1) });
+    const [notice] = await reminders();
+    assert.equal(notice.jenis, 'penanganan_besok');
+    await api(admin, 'admin/notifikasi/' + notice.id, 'PATCH', {});
+    assert.equal((await reminders())[0].dibaca, true);
+    await assign({ ...delay, tanggal: day(0) });
+    assert.equal((await reminders())[0].jenis, 'penanganan_hari_ini');
+    assert.equal(await countLate(), 0);
+    await assign(delay);
+    assert.deepEqual(await reminders(), []);
+    await db.exec('reset role');
+    await db.query("update facilink.penugasan set rencana=jsonb_set(rencana,'{tanggal}',to_jsonb($1::text)) where laporan_id=$2 and rencana->>'jenis'='tunda'", [day(-1), job.id]);
+    await db.exec('set role service_role');
+    const late = await reminders();
+    assert.equal(late.length, 1);
+    assert.equal(late[0].jenis, 'melewati_estimasi');
+    assert.equal(await countLate(), 1);
+    await api(admin, 'admin/notifikasi/' + late[0].id, 'PATCH', {});
+    assert.equal((await reminders())[0].dibaca, true);
+    await db.exec('reset role');
+    await db.query('update facilink.notifikasi_admin set hari=hari-1 where id=$1', [late[0].id]);
+    await db.exec('set role service_role');
+    assert.equal((await reminders())[0].dibaca, false);
+    assert.equal((await reminders()).length, 1);
     await assign({ jenis: 'eksternal', nama: 'Vendor', kontak: '0812345678', tanggal: '2030-02-12' });
+    assert.deepEqual(await reminders(), []);
+    assert.equal(await countLate(), 0);
     await api(admin, detail + '/status', 'PATCH', { status: 'diproses', pesan: 'Mulai' });
     await assign(delay, 409);
     assert.equal((await api(a, detail)).penundaan, null);

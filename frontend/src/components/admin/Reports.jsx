@@ -2,7 +2,7 @@ import { DelayForm, readDelay } from "./DelayForm";
 import { staffOptions } from "./recommend.mjs";
 import { Upload } from "../ui/Upload";
 import Denah, { ReportRoute } from "../denah/Denah";
-import { useAttendance } from "./useAttendance";
+import { useWibRefresh } from "./useWibRefresh";
 import { VendorInfo, VendorForm, readVendor } from "./Vendor";
 import { useRef, useState } from "react";
 import {
@@ -394,7 +394,7 @@ export function Detail({ arg: id, run, go, version }) {
   const map = useData("peta", version);
   const path = "laporan/" + id;
   const { data: r, error } = useData(path, version);
-  const { day, refresh } = useAttendance();
+  const { day, refresh } = useWibRefresh();
   const staff = useOptions("petugas", version + "-" + refresh);
   const [text, set] = useState("");
   const [files, upload] = useState([]);

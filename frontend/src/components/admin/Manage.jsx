@@ -1,4 +1,4 @@
-import { useAttendance } from "./useAttendance";
+import { useWibRefresh } from "./useWibRefresh";
 import { readSkills, writeSkills } from "./skills.mjs";
 import Reports from "./Reports";
 import { activity } from "./ui";
@@ -293,7 +293,7 @@ function Records({ kind, version, run, go }) {
     [edit, select] = useState(null),
     [student, open] = useState(null);
   const path = "admin/" + kind;
-  const { refresh } = useAttendance(kind === "petugas");
+  const { refresh } = useWibRefresh(kind === "petugas");
   const { data, error } = useData(
     path + "?" + query({ ...f, page }),
     version + "-" + refresh,

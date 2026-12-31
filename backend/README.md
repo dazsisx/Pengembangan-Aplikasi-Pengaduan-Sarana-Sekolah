@@ -4,7 +4,7 @@ Gunakan Node 24 dari folder backend. Server mengakses PostgreSQL Supabase melalu
 
 ## Konfigurasi
 
-1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 012_delay.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 011, cukup jalankan 012 sebelum memulai backend baru. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
+1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 013_reminders.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 012, cukup jalankan 013 sebelum memulai backend baru. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
 2. Jalankan npm install. Repo lama melacak node_modules, jadi periksa perubahan Git sebelum commit.
 3. Salin .env.example ke .env (PowerShell di Windows menggunakan perintah di bawah). Jika .env sudah ada, jangan timpa file tersebut. Semua rahasia hanya untuk backend.
 4. Isi SUPABASE_URL (Project URL HTTPS) dan SUPABASE_SECRET_KEY (sb_secret_...) dari proyek yang sama. Aktifkan Data API untuk public. Fungsi public.facilink_api hanya untuk service_role. Jangan masukkan secret key ke web atau mobile.
@@ -95,3 +95,6 @@ Setelah 009, jalankan `migrations/supabase/010_daily_attendance.sql`. Konfirmasi
 
 ### Penanganan laporan
 Jalankan 011_assignment.sql setelah 010. PATCH /api/admin/laporan/:id menerima rencana dengan jenis tunda atau eksternal. Untuk eksternal sertakan nama, kontak, tanggal (YYYY-MM-DD), biaya opsional dalam rupiah dan catatan internal opsional. Rencana menggantikan petugas internal. Mengirim petugas_id (termasuk null) menghapus rencana aktif. Penundaan hanya berlaku saat diverifikasi. Setelah 011 jalankan 012_delay.sql. Untuk tunda, sertakan alasan (maksimal 500 karakter) dan tanggal (YYYY-MM-DD, minimal hari ini WIB). Siswa bisa melihat alasan dan tanggal selama penundaan aktif. Rincian vendor tetap privat.
+
+### Pengingat penundaan
+Jalankan 013_reminders.sql sesudah 012. Saat admin membuka aplikasi, API notifikasi memeriksa estimasi terbaru dalam WIB. Pengingat H-1, hari H dan keterlambatan disimpan maksimal satu per admin, laporan dan hari. Mengubah tanggal memperbarui pengingat. Jadwal lama disembunyikan. Dashboard menghitung laporan yang melewati estimasi sesuai periode laporan. Pengingat hanya di dalam aplikasi, tanpa cron.
