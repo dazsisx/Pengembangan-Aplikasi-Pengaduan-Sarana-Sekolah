@@ -13,7 +13,7 @@ export function staffOptions(staff = [], category) {
   const matches = [],
     others = [];
   for (const person of staff) {
-    if (!person.aktif) continue;
+    if (!person.aktif || person.hadir === false) continue;
     if (matchesSkill(person.keahlian, category)) {
       matches.push(person);
     } else others.push(person);

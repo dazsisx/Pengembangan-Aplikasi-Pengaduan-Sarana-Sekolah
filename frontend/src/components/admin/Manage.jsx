@@ -412,7 +412,7 @@ function Records({ kind, version, run, go }) {
           <Table
             columns={[
               ...cols.map(label),
-              ...(kind === "petugas" ? ["Tugas aktif"] : []),
+              ...(kind === "petugas" ? ["Tugas aktif", "Kehadiran"] : []),
               ...(mapping ? [] : ["Status"]),
               "Aksi",
             ]}
@@ -472,7 +472,29 @@ function Records({ kind, version, run, go }) {
                     ? opts[k.slice(0, -3)]?.find((o) => o.id === r[k])?.nama
                     : r[k],
                 ),
-                ...(kind === "petugas" ? [r.tugas_aktif] : []),
+                ...(kind === "petugas"
+                  ? [
+                      r.tugas_aktif,
+                      <select
+                        key="attendance"
+                        aria-label={"Kehadiran " + r.nama}
+                        disabled={r.hadir == null}
+                        value={r.hadir == null ? "" : String(r.hadir)}
+                        onChange={(e) => {
+                          const hadir = e.target.value === "true";
+                          run(() =>
+                            request(path + "/" + r.id, "PATCH", { hadir }),
+                          );
+                        }}
+                      >
+                        {r.hadir == null && (
+                          <option value="">Perlu migrasi 009</option>
+                        )}
+                        <option value="true">Hadir</option>
+                        <option value="false">Absen</option>
+                      </select>,
+                    ]
+                  : []),
                 ...(mapping
                   ? []
                   : [

@@ -18,6 +18,7 @@ test('Alur Facilink', async (t) => {
     if (f.endsWith('.sql'))
       await db.exec(await readFile('migrations/supabase/' + f, 'utf8'));
   await db.exec(await readFile("migrations/supabase/008_completion_photos.sql", "utf8"));
+  await db.exec(await readFile('migrations/supabase/009_staff_attendance.sql', 'utf8'));
   function photo(fields = {}) {
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) form.set(key, value);
@@ -348,6 +349,10 @@ test('Alur Facilink', async (t) => {
         { nama: 'Adi', keahlian: 'Listrik' },
         201,
       );
+      const attendance = 'admin/petugas/' + staff.id;
+      assert.equal(staff.hadir, true);
+      await api(a, attendance, 'PATCH', { hadir: false }, 403);
+      await api(admin, attendance, 'PATCH', { hadir: 'false' }, 400);
       const job = await api(a, 'laporan', 'POST', body, 201);
       const edit = 'admin/laporan/' + job.id;
       await api(admin, edit, 'PATCH', { petugas_id: staff.id }, 409);
@@ -357,11 +362,19 @@ test('Alur Facilink', async (t) => {
         status: 'diverifikasi',
         pesan: 'Diterima',
       });
+      assert.equal((await api(admin, attendance, 'PATCH', { hadir: false })).hadir, false);
+      await api(admin, edit, 'PATCH', { petugas_id: staff.id }, 409);
+      await api(admin, attendance, 'PATCH', { hadir: true });
       await api(admin, edit, 'PATCH', {
         petugas_id: staff.id,
         catatan: 'Periksa kipas',
       });
-      assert.equal((await api(admin, 'admin/petugas'))[0].tugas_aktif, 1);
+      await api(admin, attendance, 'PATCH', { hadir: false });
+      const absent = (await api(admin, 'admin/petugas'))[0];
+      assert.equal(absent.hadir, false);
+      assert.equal(absent.aktif, true);
+      assert.equal(absent.tugas_aktif, 1);
+      await api(admin, attendance, 'PATCH', { hadir: true });
       await api(
         admin,
         'admin/petugas/' + staff.id,

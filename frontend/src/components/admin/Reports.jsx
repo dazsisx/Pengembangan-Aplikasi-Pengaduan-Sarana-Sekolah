@@ -1,7 +1,7 @@
 import { staffOptions } from "./recommend.mjs";
 import { Upload } from "../ui/Upload";
 import Denah, { ReportRoute } from "../denah/Denah";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Badge,
   Table,
@@ -386,7 +386,13 @@ export function Detail({ arg: id, run, go, version }) {
   const map = useData("peta", version);
   const path = "laporan/" + id;
   const { data: r, error } = useData(path, version);
-  const staff = useOptions("petugas", version);
+  const [refresh, reload] = useState(0);
+  useEffect(() => {
+    const update = () => reload((n) => n + 1);
+    window.addEventListener("focus", update);
+    return () => window.removeEventListener("focus", update);
+  }, []);
+  const staff = useOptions("petugas", version + "-" + refresh);
   const [text, set] = useState("");
   const [files, upload] = useState([]);
   const [pendingStaff, choose] = useState(null);
@@ -424,7 +430,11 @@ export function Detail({ arg: id, run, go, version }) {
           for (const file of files) form.append("foto", file);
         }
         await request(path + "/status", "PATCH", form);
-        if (status === "diverifikasi" && pendingStaff) {
+        if (
+          status === "diverifikasi" &&
+          pendingStaff &&
+          options.some((p) => p.id === pendingStaff)
+        ) {
           try {
             await request("admin/" + path, "PATCH", {
               petugas_id: pendingStaff,
@@ -572,8 +582,30 @@ export function Detail({ arg: id, run, go, version }) {
                   </button>
                 );
               })}
+              {assign &&
+                staff.petugas?.some(
+                  (p) => p.id === r.petugas_id && p.hadir === false,
+                ) && (
+                  <div role="status">
+                    <p>
+                      {r.petugas} sedang absen. Pilih pengganti atau lepas
+                      penugasan.
+                    </p>
+                    <button onClick={() => edit({ petugas_id: null })}>
+                      Lepas penugasan
+                    </button>
+                  </div>
+                )}
+              {waiting &&
+                pendingStaff &&
+                !options.some((p) => p.id === pendingStaff) && (
+                  <p role="status">
+                    Petugas pilihan tidak tersedia. Pilih kembali atau
+                    verifikasi tanpa petugas.
+                  </p>
+                )}
               {staff.petugas && !options.length && (
-                <p>Belum ada petugas aktif.</p>
+                <p>Tidak ada petugas aktif yang hadir.</p>
               )}
               {options.length > 0 && (
                 <p>

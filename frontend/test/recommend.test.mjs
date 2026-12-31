@@ -36,3 +36,17 @@ test("Use equipment when description doesn't identify the object", () => {
     "Elektronik",
   );
 });
+
+test("Absent staff are hidden from recommendations and alternatives until present again", () => {
+  const staff = [
+    { id: 1, aktif: true, hadir: false, keahlian: "Elektronik" },
+    { id: 2, aktif: true, hadir: true, keahlian: "Furnitur" },
+  ];
+  assert.deepEqual(staffOptions(staff, "Elektronik"), {
+    options: [staff[1]],
+    recommended: [],
+  });
+  assert.deepEqual(staffOptions(staff, "Furnitur").options, [staff[1]]);
+  staff[0].hadir = true;
+  assert.equal(staffOptions(staff, "Elektronik").recommended[0].id, 1);
+});

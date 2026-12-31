@@ -162,7 +162,7 @@ export function administration(app, { query, one }) {
         }),
       );
   });
-  update('/petugas/:id', 'edit_staff', { ...base, keahlian: str, kontak: str });
+  update('/petugas/:id', 'edit_staff', { ...base, hadir: bool, keahlian: str, kontak: str });
   router.patch('/laporan/:id', async (req, res) => {
     const v = patch(req.body, {
       prioritas: priority,
