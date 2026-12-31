@@ -389,6 +389,8 @@ export function Detail({ arg: id, run, go, version }) {
   const staff = useOptions("petugas", version);
   const [text, set] = useState("");
   const [files, upload] = useState([]);
+  const [pendingStaff, choose] = useState(null);
+  const [assignmentError, showError] = useState("");
   const [photoError, warn] = useState("");
   if (!r)
     return (
@@ -402,12 +404,15 @@ export function Detail({ arg: id, run, go, version }) {
   function edit(fields) {
     run(
       () => request("admin/" + path, "PATCH", fields),
-      () => set(""),
+      () => {
+        if ("petugas_id" in fields) showError("");
+        else set("");
+      },
     );
   }
   function send(action, status) {
     run(
-      () => {
+      async () => {
         const pesan = text.trim();
         if (!pesan) throw Error("Isi pesan atau alasan terlebih dahulu.");
         if (!status) return request(path + "/" + action, "POST", { pesan });
@@ -418,7 +423,18 @@ export function Detail({ arg: id, run, go, version }) {
           if (!files.length) throw Error("Pilih foto hasil perbaikan.");
           for (const file of files) form.append("foto", file);
         }
-        return request(path + "/status", "PATCH", form);
+        await request(path + "/status", "PATCH", form);
+        if (status === "diverifikasi" && pendingStaff) {
+          try {
+            await request("admin/" + path, "PATCH", {
+              petugas_id: pendingStaff,
+            });
+          } catch {
+            showError(
+              "Laporan sudah diverifikasi, tetapi penugasan gagal. Pilih petugas lagi.",
+            );
+          }
+        }
       },
       () => {
         set("");
@@ -525,35 +541,50 @@ export function Detail({ arg: id, run, go, version }) {
               e.target.value && edit({ prioritas: e.target.value })
             }
           />
-          <Field
-            label="Petugas (opsional)"
-            options={options}
-            disabled={!assign}
-            placeholder="Belum ditugaskan"
-            value={r.petugas_id ?? ""}
-            onChange={(e) => edit({ petugas_id: e.target.value || null })}
-          />
-          {(waiting || assign) && recommended.length > 0 && (
-            <div>
-              <strong>Rekomendasi untuk {r.kategori}</strong>
-              <div className="row">
-                {recommended.map((p) =>
-                  waiting ? (
-                    <span key={p.id}>{p.nama}</span>
-                  ) : (
-                    <button
-                      key={p.id}
-                      disabled={p.id === r.petugas_id}
-                      onClick={() => edit({ petugas_id: p.id })}
-                    >
-                      {p.id === r.petugas_id ? "Ditugaskan" : "Pilih"} ·{" "}
+          {waiting || assign ? (
+            <div
+              role="group"
+              aria-label="Pilih petugas"
+              className="staffPicker"
+            >
+              <strong>Petugas (opsional)</strong>
+              {options.map((p) => {
+                const selected =
+                  (waiting ? pendingStaff : r.petugas_id) === p.id;
+                return (
+                  <button
+                    type="button"
+                    key={p.id}
+                    aria-pressed={selected}
+                    onClick={() =>
+                      waiting
+                        ? choose(selected ? null : p.id)
+                        : edit({ petugas_id: selected ? null : p.id })
+                    }
+                  >
+                    <span>
+                      {selected && "✓ "}
                       {p.nama}
-                    </button>
-                  ),
-                )}
-              </div>
-              {waiting && <p>Verifikasi laporan untuk menugaskan petugas.</p>}
+                    </span>
+                    {recommended.includes(p) && (
+                      <span className="match">Rekomendasi</span>
+                    )}
+                  </button>
+                );
+              })}
+              {staff.petugas && !options.length && (
+                <p>Belum ada petugas aktif.</p>
+              )}
+              {options.length > 0 && (
+                <p>
+                  {waiting ? "Pilihan disimpan saat verifikasi. " : ""}Klik nama
+                  lain untuk mengganti atau klik lagi untuk membatalkan pilihan.
+                </p>
+              )}
+              {assignmentError && <p role="alert">{assignmentError}</p>}
             </div>
+          ) : (
+            <p>Petugas · {r.petugas || "Belum ditugaskan"}</p>
           )}
           {staff.error}
           <label>

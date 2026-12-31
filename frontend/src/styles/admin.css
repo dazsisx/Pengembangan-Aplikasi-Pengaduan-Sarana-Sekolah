@@ -518,3 +518,44 @@
   border-radius: 8px;
   margin-bottom: 6px;
 }
+
+.desk .skillPicker {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+}
+.desk .skillPicker label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.desk .skillPicker input {
+  width: 18px;
+  height: 18px;
+  accent-color: #14284b;
+}
+.desk .staffPicker {
+  display: grid;
+  gap: 8px;
+}
+.desk .staffPicker button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  height: auto;
+  padding: 10px 14px;
+}
+.desk .staffPicker .match {
+  color: #095842;
+  background: #dcf8eb;
+  font-size: 12px;
+  border-radius: 12px;
+  padding: 3px 9px;
+}
+.desk .staffPicker p, .desk .skillPicker p {
+  font-size: 13px;
+  margin: 4px 0;
+}

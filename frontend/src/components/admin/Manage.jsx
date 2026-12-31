@@ -1,3 +1,4 @@
+import { matchesSkill } from "./recommend.mjs";
 import Reports from "./Reports";
 import { activity } from "./ui";
 import { useState } from "react";
@@ -57,14 +58,39 @@ function Editor({
   save,
   close,
   optional = false,
+  skills,
 }) {
+  const [skillError, showError] = useState("");
   return (
     <form
       className="k"
       onSubmit={(e) => {
         e.preventDefault();
         const form = e.currentTarget;
-        const obj = Object.fromEntries(new FormData(form));
+        const fields = new FormData(form);
+        const obj = Object.fromEntries(fields);
+        if (skills) {
+          const chosen = fields.getAll("keahlian");
+          if (!chosen.length || chosen.join(", ").length > 120) {
+            showError(
+              chosen.length
+                ? "Pilihan keahlian melebihi 120 karakter."
+                : "Pilih minimal satu keahlian.",
+            );
+            form.querySelector("fieldset").focus();
+            return;
+          }
+          showError("");
+          const previous = skills.filter((c) =>
+            matchesSkill(values.keahlian, c.nama),
+          );
+          if (
+            previous.length === chosen.length &&
+            previous.every((c) => chosen.includes(c.nama))
+          )
+            delete obj.keahlian;
+          else obj.keahlian = chosen.join(", ");
+        }
         for (const k in obj)
           if (obj[k] === "") {
             if (k.endsWith("_url") || k === "lantai_id" || k === "kode_objek")
@@ -75,6 +101,26 @@ function Editor({
       }}
     >
       <h2>{title}</h2>
+      {skills && (
+        <fieldset className="skillPicker" tabIndex={-1}>
+          <legend>Keahlian</legend>
+          <div className="row">
+            {skills.map((c) => (
+              <label key={c.id}>
+                <input
+                  type="checkbox"
+                  name="keahlian"
+                  value={c.nama}
+                  defaultChecked={matchesSkill(values.keahlian, c.nama)}
+                />
+                {c.nama}
+              </label>
+            ))}
+          </div>
+          {skillError && <p role="alert">{skillError}</p>}
+          <p>Pilih satu atau beberapa kategori, maksimal 120 karakter.</p>
+        </fieldset>
+      )}
       <div className="grid">
         {cols.map((k) => (
           <Field
@@ -218,7 +264,12 @@ function Records({ kind, version, run, go }) {
   const isStudent = kind === "siswa",
     mapping = kind === "ruang-kelas";
   const opts = useOptions(
-    { lantai: "gedung", lokasi: "lantai", "ruang-kelas": "lokasi" }[kind] || "",
+    {
+      petugas: "kategori",
+      lantai: "gedung",
+      lokasi: "lantai",
+      "ruang-kelas": "lokasi",
+    }[kind] || "",
     version,
   );
   if (student)
@@ -265,7 +316,6 @@ function Records({ kind, version, run, go }) {
     );
   const close = () => select(null);
   function save(v, reset) {
-    if (kind === "petugas" && !edit) v.keahlian = "Umum";
     const target = edit
       ? path + "/" + edit.id + (edit.reset ? "/password" : "")
       : kind === "petugas"
@@ -323,6 +373,11 @@ function Records({ kind, version, run, go }) {
               : cols
         }
         options={opts}
+        skills={
+          kind === "petugas"
+            ? (opts.kategori || []).filter((c) => c.aktif)
+            : undefined
+        }
         close={edit && close}
         save={save}
       />
