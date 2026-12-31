@@ -20,9 +20,12 @@ const rules = [
   ["Bangunan", /\blantai(?:nya)?\b(?! (?:\d|satu|dua|tiga))/],
 ];
 
-export function categoryFor(description, categories) {
-  const text = description.toLowerCase().replace(/[^a-z0-9]+/g, " ");
-  const name = rules.find(([, pattern]) => pattern.test(text))?.[0];
+export function categoryFor(description, categories, facility = "") {
+  const detect = (text) =>
+    rules.find(([, pattern]) =>
+      pattern.test(text.toLowerCase().replace(/[^a-z0-9]+/g, " ")),
+    )?.[0];
+  const name = detect(description) ?? detect(facility || "");
   const active = categories.filter((c) => c.aktif !== false);
   const find = (label) =>
     active.find((c) => c.nama.trim().toLowerCase() === label?.toLowerCase());

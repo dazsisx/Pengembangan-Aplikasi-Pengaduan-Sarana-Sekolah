@@ -1,3 +1,4 @@
+import { facilityTitle } from "./facility";
 import { categoryFor } from "./category.mjs";
 import { suggestTitle } from "./title.mjs";
 import Denah from "../denah/Denah";
@@ -68,14 +69,15 @@ export function Location({ rooms, values: v, set }) {
     </>
   );
 }
-function Title({ values: v, set }) {
+function Title({ values: v, set, fixed }) {
   return (
     <label>
       Judul laporan
       <input
         required
         maxLength={120}
-        value={v.judul}
+        readOnly={!!fixed}
+        value={fixed || v.judul}
         onChange={(e) => set({ ...v, judul: e.target.value })}
       />
     </label>
@@ -170,11 +172,18 @@ export default function Create(props) {
     [result, finish] = useState(null);
   const { go, run, tell } = props;
   const [customTitle, editTitle] = useState(null);
-  const title = customTitle ?? suggestTitle(values.deskripsi);
+  const fixed = facilityTitle(props.rooms, values.lokasi_id);
+  const title = fixed ?? customTitle ?? suggestTitle(values.deskripsi);
   const titleField = (
     <>
-      <Title values={{ judul: title }} set={({ judul }) => editTitle(judul)} />
-      {customTitle === null ? (
+      <Title
+        fixed={fixed}
+        values={{ judul: title }}
+        set={({ judul }) => editTitle(judul)}
+      />
+      {fixed ? (
+        <small>Judul mengikuti nama fasilitas yang dipilih.</small>
+      ) : customTitle === null ? (
         <small>Judul otomatis dari deskripsi. Kamu bisa mengubahnya.</small>
       ) : (
         <button type="button" onClick={() => editTitle(null)}>
@@ -191,6 +200,7 @@ export default function Create(props) {
   );
   const [mapCode, focusMap] = useState(props.arg?.kode_objek || "");
   function selectLocation(r, key) {
+    if (r?.id !== values.lokasi_id) editTitle(null);
     focusMap(key);
     set((v) => ({
       ...v,
@@ -200,11 +210,13 @@ export default function Create(props) {
     }));
   }
   function updateFields(next) {
-    if (next.lokasi_id !== values.lokasi_id)
+    if (next.lokasi_id !== values.lokasi_id) {
+      editTitle(null);
       focusMap(
         props.rooms.find((r) => String(r.id) === String(next.lokasi_id))
           ?.kode_objek || "",
       );
+    }
     set(next);
   }
   function submit(e) {
@@ -263,7 +275,11 @@ export default function Create(props) {
             e.preventDefault();
             if (!values.deskripsi.trim())
               return tell("Isi deskripsi kerusakan terlebih dahulu.");
-            const category = categoryFor(values.deskripsi, props.categories);
+            const category = categoryFor(
+              values.deskripsi,
+              props.categories,
+              fixed,
+            );
             if (!category)
               return tell(
                 "Kategori internal Lainnya belum tersedia. Hubungi admin sekolah.",

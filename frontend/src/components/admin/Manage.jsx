@@ -42,7 +42,7 @@ const keys = {
 };
 const fields = {
   siswa: ["login", "nama", "kelas"],
-  petugas: ["nama", "keahlian", "kontak"],
+  petugas: ["nama", "kontak"],
   kategori: ["nama"],
   gedung: ["nama", "kode_objek"],
   lantai: ["nama", "gedung_id", "kode_objek"],
@@ -265,6 +265,7 @@ function Records({ kind, version, run, go }) {
     );
   const close = () => select(null);
   function save(v, reset) {
+    if (kind === "petugas" && !edit) v.keahlian = "Umum";
     const target = edit
       ? path + "/" + edit.id + (edit.reset ? "/password" : "")
       : kind === "petugas"

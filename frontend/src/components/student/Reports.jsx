@@ -1,3 +1,5 @@
+import { facilityTitle } from "./facility";
+import { suggestTitle } from "./title.mjs";
 import { categoryFor } from "./category.mjs";
 import { useState } from "react";
 import Image from "next/image";
@@ -267,13 +269,15 @@ export function Detail(props) {
       },
     );
   }
+  const fixed = facilityTitle(props.rooms, edit?.lokasi_id);
   function save(e) {
     e.preventDefault();
-    const { judul, deskripsi, lokasi_id } = edit;
+    const { deskripsi, lokasi_id } = edit;
+    const judul = fixed || edit.judul;
     const kategori_id =
-      deskripsi.trim() === r.deskripsi
+      deskripsi.trim() === r.deskripsi && lokasi_id === r.lokasi_id
         ? r.kategori_id
-        : categoryFor(deskripsi, props.categories)?.id;
+        : categoryFor(deskripsi, props.categories, fixed)?.id;
     if (!kategori_id)
       return tell("Kategori belum tersedia. Hubungi admin sekolah.");
     run(
@@ -319,8 +323,17 @@ export function Detail(props) {
           </button>
           {edit && (
             <form className="k stack" onSubmit={save}>
-              <TextFields values={edit} set={set} />
-              <Location {...props} values={edit} set={set} />
+              <TextFields fixed={fixed} values={edit} set={set} />
+              <Location
+                {...props}
+                values={edit}
+                set={(next) =>
+                  set({
+                    ...next,
+                    judul: fixed ? suggestTitle(next.deskripsi) : next.judul,
+                  })
+                }
+              />
               Foto awal belum bisa diganti. Perubahan lokasi atau kategori
               otomatis akan menghapus dukungan.
               <button className="gold">Simpan perubahan</button>

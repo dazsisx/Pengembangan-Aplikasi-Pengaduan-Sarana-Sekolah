@@ -1,3 +1,4 @@
+import { staffOptions } from "./recommend.mjs";
 import { Upload } from "../ui/Upload";
 import Denah, { ReportRoute } from "../denah/Denah";
 import { useState } from "react";
@@ -442,6 +443,7 @@ export function Detail({ arg: id, run, go, version }) {
       },
     );
   }
+  const { recommended, options } = staffOptions(staff.petugas, r.kategori);
   const reviews = r.histori.filter((h) => h.rating);
   return (
     <>
@@ -525,12 +527,34 @@ export function Detail({ arg: id, run, go, version }) {
           />
           <Field
             label="Petugas (opsional)"
-            options={staff.petugas?.filter((p) => p.aktif) || []}
+            options={options}
             disabled={!assign}
             placeholder="Belum ditugaskan"
             value={r.petugas_id ?? ""}
             onChange={(e) => edit({ petugas_id: e.target.value || null })}
           />
+          {(waiting || assign) && recommended.length > 0 && (
+            <div>
+              <strong>Rekomendasi untuk {r.kategori}</strong>
+              <div className="row">
+                {recommended.map((p) =>
+                  waiting ? (
+                    <span key={p.id}>{p.nama}</span>
+                  ) : (
+                    <button
+                      key={p.id}
+                      disabled={p.id === r.petugas_id}
+                      onClick={() => edit({ petugas_id: p.id })}
+                    >
+                      {p.id === r.petugas_id ? "Ditugaskan" : "Pilih"} ·{" "}
+                      {p.nama}
+                    </button>
+                  ),
+                )}
+              </div>
+              {waiting && <p>Verifikasi laporan untuk menugaskan petugas.</p>}
+            </div>
+          )}
           {staff.error}
           <label>
             Umpan balik, alasan, atau catatan
