@@ -2,7 +2,7 @@ import { DelayForm, readDelay } from "./DelayForm";
 import { staffOptions } from "./recommend.mjs";
 import { Upload } from "../ui/Upload";
 import Denah, { ReportRoute } from "../denah/Denah";
-import { useWibRefresh } from "./useWibRefresh";
+import { useWibRefresh } from "../useWibRefresh";
 import { VendorInfo, VendorForm, readVendor } from "./Vendor";
 import { useRef, useState } from "react";
 import {

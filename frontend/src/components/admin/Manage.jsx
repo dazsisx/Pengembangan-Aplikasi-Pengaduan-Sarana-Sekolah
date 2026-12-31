@@ -1,4 +1,4 @@
-import { useWibRefresh } from "./useWibRefresh";
+import { useWibRefresh } from "../useWibRefresh";
 import { readSkills, writeSkills } from "./skills.mjs";
 import Reports from "./Reports";
 import { activity } from "./ui";

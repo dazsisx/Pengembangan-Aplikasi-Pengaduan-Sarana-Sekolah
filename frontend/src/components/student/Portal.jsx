@@ -1,4 +1,5 @@
 "use client";
+import { useWibRefresh } from "../useWibRefresh";
 import { Wordmark } from "../ui/Brand";
 import { useEffect, useState } from "react";
 import { Bell, UserRound } from "lucide-react";
@@ -29,8 +30,9 @@ export default function Portal({ user, logout }) {
     window.addEventListener("focus", update);
     return () => window.removeEventListener("focus", update);
   }, []);
+  const { refresh: tick } = useWibRefresh(true, 60000);
   const stats = useResource("impact", version),
-    notices = useResource("notifikasi", version);
+    notices = useResource("notifikasi", [version, tick, key].join("-"));
   const rooms = useResource("peta"),
     categories = useResource("kategori");
   function go(view, arg) {
@@ -269,6 +271,13 @@ function Profile({ stats: s, user, go, logout }) {
     </section>
   );
 }
+const scheduleLabels = {
+  ditunda: "Penugasan ditunda",
+  jadwal_diubah: "Jadwal penanganan diperbarui",
+  terlambat: "Penanganan melewati estimasi",
+  dilanjutkan: "Penanganan dilanjutkan",
+};
+
 function Notifications({ notices: { data, error }, go, run }) {
   const read = (n) => api("notifikasi/" + n.id, "PATCH");
   if (!data) return <Loading error={error} />;
@@ -291,22 +300,24 @@ function Notifications({ notices: { data, error }, go, run }) {
       {data.map((n) => (
         <button
           className="k highlight"
+          style={{ overflowWrap: "anywhere", whiteSpace: "normal", height: "auto" }}
           key={n.id}
           onClick={() =>
             run(
               () => read(n),
               () => {
-                if (n.jenis === "laporan") go("Detail", n.laporan_id);
+                if (n.jenis === "laporan" || scheduleLabels[n.jenis]) go("Detail", n.laporan_id);
                 if (n.jenis === "badge") go("Pencapaian");
               },
             )
           }
         >
           <strong>
-            {cap(n.jenis)} • {date(n.dibuat, true)}
+            {scheduleLabels[n.jenis] || cap(n.jenis)} • {date(n.dibuat, true)}
           </strong>
           <br />
           {n.pesan}
+          {scheduleLabels[n.jenis] && <><br /><strong>Lihat detail laporan →</strong></>}
         </button>
       ))}
     </>

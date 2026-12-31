@@ -3,7 +3,7 @@ import { Wordmark } from "../ui/Brand";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { icon, groups, Bell } from "./Artwork";
-import { useWibRefresh } from "./useWibRefresh";
+import { useWibRefresh } from "../useWibRefresh";
 import { code, useData, request, Loading, Pager } from "./ui";
 import Dashboard from "./Dashboard";
 import Reports, { Detail } from "./Reports";

@@ -19,7 +19,8 @@ function plan(v) {
   if (v.jenis === 'tunda') {
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date());
     if (tanggal < today) fail(400, 'Estimasi penanganan tidak boleh sebelum hari ini (WIB)');
-    return { jenis: 'tunda', alasan: text(v.alasan, 500), tanggal };
+    const perubahan = v.perubahan == null ? undefined : text(v.perubahan, 500);
+    return { jenis: 'tunda', alasan: text(v.alasan, 500), tanggal, perubahan };
   }
   const kontak = text(v.kontak, 32);
   if (!/^\+?[0-9 ()-]+$/.test(kontak) || kontak.replace(/\D/g, '').length < 6)
@@ -199,6 +200,9 @@ export function administration(app, { query, one }) {
         fail(409, 'Jalankan SQL 012 agar siswa bisa melihat detail penundaan');
       if (v.rencana.jenis === 'tunda' && report.status !== 'diverifikasi')
         fail(409, 'Penundaan hanya tersedia setelah verifikasi dan sebelum proses dimulai');
+      if (v.rencana.jenis === 'tunda' && report.penundaan?.tanggal &&
+          report.penundaan.tanggal !== v.rencana.tanggal && !v.rencana.perubahan)
+        fail(400, 'Isi alasan perubahan tanggal estimasi');
       v.petugas_id = null;
     }
     if (!v.prioritas && !Object.hasOwn(v, 'petugas_id'))

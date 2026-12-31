@@ -6,6 +6,7 @@ export function VendorInfo({ plan }) {
     <div className="stack">
       <strong>Penugasan ditunda</strong>
       <DelayInfo delay={plan} />
+      {plan.perubahan && <p>Alasan perubahan tanggal · {plan.perubahan}</p>}
     </div>
   );
   return (
