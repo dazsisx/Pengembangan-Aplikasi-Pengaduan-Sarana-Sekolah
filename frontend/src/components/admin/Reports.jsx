@@ -466,7 +466,13 @@ export function Detail({ arg: id, run, go, version }) {
       },
     );
   }
-  const { recommended, options } = staffOptions(staff.petugas, r.kategori);
+  const location = map.data?.find(
+    (row) => String(row.id) === String(r.lokasi_id),
+  );
+  const { recommended, options } = staffOptions(staff.petugas, r.kategori, {
+    ...r,
+    kode_objek: location?.kode_objek ?? r.kode_objek,
+  });
   const reviews = r.histori.filter((h) => h.rating);
   return (
     <>
@@ -476,9 +482,7 @@ export function Detail({ arg: id, run, go, version }) {
       {map.data ? (
         <ReportRoute
           locations={map.data}
-          location={map.data.find(
-            (row) => String(row.id) === String(r.lokasi_id),
-          )}
+          location={location}
         />
       ) : (
         <Loading error={map.error} />
@@ -571,10 +575,12 @@ export function Detail({ arg: id, run, go, version }) {
                   >
                     <span>
                       {selected && "✓ "}
-                      {p.nama}
+                      {p.nama} · {p.tugas_aktif ?? 0} tugas aktif
                     </span>
                     {recommended.includes(p) && (
-                      <span className="match">Rekomendasi</span>
+                      <span className="match">
+                        {p === recommended[0] ? "Rekomendasi utama" : "Alternatif"}
+                      </span>
                     )}
                   </button>
                 );
