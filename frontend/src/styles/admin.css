@@ -530,7 +530,12 @@
   align-items: center;
   gap: 6px;
 }
-.desk .skillPicker input {
+.desk .skillPicker label.customSkill {
+  margin-top: 12px;
+  flex-direction: column;
+  align-items: stretch;
+}
+.desk .skillPicker input[type="checkbox"] {
   width: 18px;
   height: 18px;
   accent-color: #14284b;

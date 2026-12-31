@@ -1,5 +1,5 @@
 import { useAttendance } from "./useAttendance";
-import { matchesSkill } from "./recommend.mjs";
+import { readSkills, writeSkills } from "./skills.mjs";
 import Reports from "./Reports";
 import { activity } from "./ui";
 import { useState } from "react";
@@ -62,6 +62,10 @@ function Editor({
   skills,
 }) {
   const [skillError, showError] = useState("");
+  const [manual, setManual] = useState(null);
+  const previous = readSkills(values.keahlian, skills);
+  const other = skills?.find((c) => c.nama.toLowerCase() === "lainnya");
+  const showManual = manual ?? (!!previous.custom || previous.chosen.includes(other?.nama));
   return (
     <form
       className="k"
@@ -72,9 +76,18 @@ function Editor({
         const obj = Object.fromEntries(fields);
         if (skills) {
           const chosen = fields.getAll("keahlian");
-          if (!chosen.length || chosen.join(", ").length > 120) {
+          const custom = fields.get("customSkill")?.trim() || "";
+          delete obj.customSkill;
+          if (showManual && !custom && !previous.chosen.includes(other?.nama)) {
+            showError("Isi keahlian lainnya.");
+            form.elements.customSkill.focus();
+            return;
+          }
+          if (showManual && !custom && other) chosen.push(other.nama);
+          const value = writeSkills(chosen, custom);
+          if (!value || value.length > 120) {
             showError(
-              chosen.length
+              value
                 ? "Pilihan keahlian melebihi 120 karakter."
                 : "Pilih minimal satu keahlian.",
             );
@@ -82,15 +95,9 @@ function Editor({
             return;
           }
           showError("");
-          const previous = skills.filter((c) =>
-            matchesSkill(values.keahlian, c.nama),
-          );
-          if (
-            previous.length === chosen.length &&
-            previous.every((c) => chosen.includes(c.nama))
-          )
+          if (value === writeSkills(previous.chosen, previous.custom))
             delete obj.keahlian;
-          else obj.keahlian = chosen.join(", ");
+          else obj.keahlian = value;
         }
         for (const k in obj)
           if (obj[k] === "") {
@@ -98,7 +105,10 @@ function Editor({
               obj[k] = null;
             else delete obj[k];
           }
-        save(obj, () => form.reset());
+        save(obj, () => {
+          form.reset();
+          setManual(null);
+        });
       }}
     >
       <h2>{title}</h2>
@@ -106,20 +116,43 @@ function Editor({
         <fieldset className="skillPicker" tabIndex={-1}>
           <legend>Keahlian</legend>
           <div className="row">
-            {skills.map((c) => (
+            {skills.filter((c) => c !== other).map((c) => (
               <label key={c.id}>
                 <input
                   type="checkbox"
                   name="keahlian"
                   value={c.nama}
-                  defaultChecked={matchesSkill(values.keahlian, c.nama)}
+                  defaultChecked={previous.chosen.includes(c.nama)}
                 />
                 {c.nama}
               </label>
             ))}
+            <label>
+              <input
+                type="checkbox"
+                checked={showManual}
+                onChange={(e) => {
+                  setManual(e.target.checked);
+                  showError("");
+                }}
+              />
+              Lainnya
+            </label>
           </div>
+          {showManual && (
+            <label className="customSkill">
+              Keahlian lainnya
+              <input
+                type="text"
+                name="customSkill"
+                defaultValue={previous.custom}
+                placeholder="Contoh: Instalasi CCTV, perawatan jaringan"
+                maxLength={120}
+              />
+            </label>
+          )}
           {skillError && <p role="alert">{skillError}</p>}
-          <p>Pilih satu atau beberapa kategori, maksimal 120 karakter.</p>
+          <p>Centang Lainnya untuk menulis keahlian sendiri. Total maksimal 120 karakter termasuk nama kategori.</p>
         </fieldset>
       )}
       <div className="grid">
@@ -363,7 +396,7 @@ function Records({ kind, version, run, go }) {
         </div>
       )}
       <Editor
-        key={(edit?.id || "new") + String(edit?.reset)}
+        key={(edit?.id || "new") + String(edit?.reset) + kind + (kind === "petugas" && !!opts.kategori)}
         title={
           edit?.reset
             ? "Reset password · " + edit.nama
