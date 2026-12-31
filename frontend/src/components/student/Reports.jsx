@@ -85,7 +85,7 @@ export function Reports({ arg, go, version, rooms }) {
               <article className="k lift stack" key={r.id}>
                 <div className="row between">
                   {number(r)}
-                  <Status value={r.status} />
+                  <Status value={r.status} handling={r.penanganan} />
                 </div>
                 <h3>{r.judul}</h3>
                 {r.lokasi}
@@ -293,7 +293,7 @@ export function Detail(props) {
       {back}
       <section className="k stack">
         <div className="row">
-          <Status value={r.status} />
+          <Status value={r.status} handling={r.penanganan} />
           {number(r)} • Prioritas {cap(r.prioritas)} • {r.dukungan} dukungan
         </div>
         <h2>{r.judul}</h2>

@@ -10,6 +10,22 @@ function bool(v) {
   if (typeof v !== 'boolean') fail(400, 'Gunakan true atau false');
   return v;
 }
+function plan(v) {
+  if (v?.jenis === 'tunda') return { jenis: 'tunda' };
+  if (v?.jenis !== 'eksternal') fail(400, 'Jenis penanganan tidak valid');
+  const kontak = text(v.kontak, 32);
+  if (!/^\+?[0-9 ()-]+$/.test(kontak) || kontak.replace(/\D/g, '').length < 6)
+    fail(400, 'Periksa nomor kontak teknisi');
+  const tanggal = text(v.tanggal, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) || !Number.isFinite(Date.parse(tanggal)) ||
+      new Date(tanggal).toISOString().slice(0, 10) !== tanggal)
+    fail(400, 'Periksa estimasi tanggal perbaikan');
+  const biaya = v.biaya ?? null;
+  if (biaya !== null && (!Number.isSafeInteger(biaya) || biaya < 0))
+    fail(400, 'Biaya harus berupa rupiah bulat positif atau nol');
+  return { jenis: v.jenis, nama: text(v.nama), kontak, tanggal, biaya,
+    catatan: v.catatan ? text(v.catatan, 1000) : '' };
+}
 function flag(v) {
   if (!['true', 'false'].includes(v)) fail(400, 'Gunakan true atau false');
   return v === 'true';
@@ -167,8 +183,18 @@ export function administration(app, { query, one }) {
     const v = patch(req.body, {
       prioritas: priority,
       petugas_id: optionalId,
+      rencana: plan,
       catatan: (v) => text(v, 1000),
     });
+    if (v.rencana) {
+      if (v.petugas_id != null) fail(400, 'Pilih satu jenis penanganan');
+      const report = found(await one('detail', [req.params.id, null]));
+      if (!Object.hasOwn(report, 'penanganan'))
+        fail(409, 'Jalankan migrasi SQL 011 sebelum mengubah penanganan');
+      if (v.rencana.jenis === 'tunda' && report.status !== 'diverifikasi')
+        fail(409, 'Penundaan hanya tersedia setelah verifikasi dan sebelum proses dimulai');
+      v.petugas_id = null;
+    }
     if (!v.prioritas && !Object.hasOwn(v, 'petugas_id'))
       fail(400, 'Isi prioritas atau petugas_id');
     res.json(await get(req, 'assign', { ...v, id: req.params.id }));

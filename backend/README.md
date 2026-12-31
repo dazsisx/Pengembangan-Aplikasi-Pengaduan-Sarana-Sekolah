@@ -4,7 +4,7 @@ Gunakan Node 24 dari folder backend. Server mengakses PostgreSQL Supabase melalu
 
 ## Konfigurasi
 
-1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 010_daily_attendance.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 009, cukup jalankan 010 sebelum memulai backend baru. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
+1. Di SQL Editor Supabase jalankan file migrations/supabase/001_facilink.sql sampai 011_assignment.sql satu per satu dalam urutan nomor. Jalankan tiap file sekali. Jika sudah sampai 010, cukup jalankan 011 sebelum memulai backend baru. Schema facilink harus tetap privat. Untuk instalasi baru pastikan schema tersebut belum ada.
 2. Jalankan npm install. Repo lama melacak node_modules, jadi periksa perubahan Git sebelum commit.
 3. Salin .env.example ke .env (PowerShell di Windows menggunakan perintah di bawah). Jika .env sudah ada, jangan timpa file tersebut. Semua rahasia hanya untuk backend.
 4. Isi SUPABASE_URL (Project URL HTTPS) dan SUPABASE_SECRET_KEY (sb_secret_...) dari proyek yang sama. Aktifkan Data API untuk public. Fungsi public.facilink_api hanya untuk service_role. Jangan masukkan secret key ke web atau mobile.
@@ -92,3 +92,6 @@ Jalankan `migrations/supabase/008_completion_photos.sql` setelah migrasi 007. Mi
 ### Kehadiran petugas
 
 Setelah 009, jalankan `migrations/supabase/010_daily_attendance.sql`. Konfirmasi Hadir atau Absen berlaku sampai 00.00 WIB. API mengembalikan hadir null jika tanggal_hadir bukan hari ini. Hanya petugas aktif yang dikonfirmasi hadir hari ini bisa menerima tugas baru. Tugas lama tetap tersimpan. Gunakan PATCH `/api/admin/petugas/:id` dengan `{"hadir":false}` untuk menandai absen atau `{"hadir":true}` untuk menandai hadir.
+
+### Penanganan laporan
+Jalankan 011_assignment.sql setelah 010. PATCH /api/admin/laporan/:id menerima rencana dengan jenis tunda atau eksternal. Untuk eksternal sertakan nama, kontak, tanggal (YYYY-MM-DD), biaya opsional dalam rupiah dan catatan internal opsional. Rencana menggantikan petugas internal. Mengirim petugas_id (termasuk null) menghapus rencana aktif. Penundaan hanya berlaku saat diverifikasi. Siswa hanya menerima jenis penanganan.

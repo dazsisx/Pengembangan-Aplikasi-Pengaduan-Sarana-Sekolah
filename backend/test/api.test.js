@@ -19,6 +19,7 @@ test('Alur Facilink', async (t) => {
       await db.exec(await readFile('migrations/supabase/' + f, 'utf8'));
   await db.exec(await readFile("migrations/supabase/008_completion_photos.sql", "utf8"));
   await db.exec(await readFile('migrations/supabase/010_daily_attendance.sql', 'utf8'));
+  await db.exec(await readFile('migrations/supabase/011_assignment.sql', 'utf8'));
   function photo(fields = {}) {
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) form.set(key, value);
@@ -435,11 +436,47 @@ test('Alur Facilink', async (t) => {
         (await api(admin, 'admin/notifikasi/' + notices[0].id, 'PATCH', {}))
           .dibaca,
       );
+      const rencana = { jenis: 'eksternal', nama: 'Vendor CCTV', kontak: '08123456789',
+        tanggal: '2030-01-01', biaya: 123456, catatan: 'Rahasia vendor' };
+      await api(a, edit, 'PATCH', { rencana }, 403);
+      await api(admin, edit, 'PATCH', { rencana: { ...rencana, biaya: -1 } }, 400);
+      await api(admin, edit, 'PATCH', { rencana });
+      await api(admin, edit, 'PATCH', { prioritas: 'darurat', catatan: 'Tetap darurat' });
+      const detail = 'laporan/' + job.id;
+      assert.deepEqual((await api(admin, detail)).rencana, rencana);
+      assert.equal((await api(admin, detail)).petugas_id, null);
+      assert.equal((await api(admin, 'laporan')).find(r => r.id === job.id).penanganan, 'eksternal');
+      for (const row of [await api(a, detail), (await api(a, 'laporan')).find(r => r.id === job.id)]) {
+        assert.equal(row.penanganan, 'eksternal');
+        assert.equal(row.rencana, undefined);
+        assert(!JSON.stringify(row).includes(rencana.kontak));
+      }
+      await api(admin, edit, 'PATCH', { rencana: { jenis: 'tunda' } });
+      assert.equal((await api(a, detail)).penanganan, 'tunda');
+      await api(admin, detail + '/status', 'PATCH', { status: 'diproses', pesan: 'Mulai' }, 400);
+      await api(admin, edit, 'PATCH', { petugas_id: staff.id });
+      assert.equal((await api(admin, detail)).rencana, null);
       await api(admin, edit, 'PATCH', { petugas_id: null });
       await api(admin, 'admin/petugas/' + staff.id, 'PATCH', { aktif: false });
       await api(admin, edit, 'PATCH', { petugas_id: staff.id }, 409);
     },
   );
+  await t.test('Tunda, alihkan ke vendor dan selesaikan perbaikan', async () => {
+    const job = await api(a, 'laporan', 'POST', body, 201);
+    const detail = 'laporan/' + job.id;
+    const assign = (rencana, code = 200) =>
+      api(admin, 'admin/' + detail, 'PATCH', { rencana }, code);
+    await api(admin, detail + '/status', 'PATCH', { status: 'diverifikasi', pesan: 'Diterima' });
+    await assign({ jenis: 'tunda' });
+    await assign({ jenis: 'eksternal', nama: 'Vendor', kontak: '0812345678', tanggal: '2030-02-12' });
+    await api(admin, detail + '/status', 'PATCH', { status: 'diproses', pesan: 'Mulai' });
+    await assign({ jenis: 'tunda' }, 409);
+    await api(admin, detail + '/status', 'PATCH', photo({ status: 'selesai', pesan: 'Selesai' }));
+    const result = await api(a, detail);
+    assert.equal(result.status, 'selesai');
+    assert.equal(result.rencana, undefined);
+    assert.equal((await api(admin, detail)).rencana.nama, 'Vendor');
+  });
   await t.test(
     'Admin: master, visibilitas lokasi, histori, pengaturan',
     async () => {

@@ -222,7 +222,7 @@ function Home({ go, stats: s, user, version }) {
                   dukungan
                 </div>
                 <div className="row">
-                  <Status value={r.status} />
+                  <Status value={r.status} handling={r.penanganan} />
                   <button onClick={() => go("Detail", r.id)}>
                     Lihat detail
                   </button>

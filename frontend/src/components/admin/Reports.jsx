@@ -2,7 +2,8 @@ import { staffOptions } from "./recommend.mjs";
 import { Upload } from "../ui/Upload";
 import Denah, { ReportRoute } from "../denah/Denah";
 import { useAttendance } from "./useAttendance";
-import { useState } from "react";
+import { VendorInfo, VendorForm, readVendor } from "./Vendor";
+import { useRef, useState } from "react";
 import {
   Badge,
   Table,
@@ -19,6 +20,11 @@ import {
   useData,
   useOptions,
 } from "./ui";
+
+function handling(r) {
+  if (r.penanganan === "tunda") return "Penugasan ditunda";
+  if (r.penanganan === "eksternal") return "Teknisi eksternal";
+}
 
 function History({ params, go, version }) {
   const [page, set] = useState(1);
@@ -38,7 +44,7 @@ function History({ params, go, version }) {
         ]}
         rows={data.map((r) => [
           date(r.dibuat),
-          r.petugas,
+          r.rencana ? <VendorInfo key="plan" plan={r.rencana} /> : r.petugas,
           cap(r.prioritas),
           r.catatan,
           <button key="detail" onClick={() => go("Detail", r.laporan_id)}>
@@ -92,7 +98,7 @@ function Column({ status, go, filters, version }) {
             <span>
               {r.lokasi} · {cap(r.prioritas)}
               <br />
-              {r.petugas || "Belum ditugaskan"}
+              {handling(r) || r.petugas || "Belum ditugaskan"}
             </span>
           </button>
         ))
@@ -354,7 +360,7 @@ export default function Reports({
               ) : (
                 cap(r.prioritas)
               ),
-              <Badge key="status" value={r.status} />,
+              <div key="status"><Badge value={r.status} /> {handling(r)}</div>,
               <button key="detail" onClick={() => go("Detail", r.id)}>
                 Detail
               </button>,
@@ -391,6 +397,8 @@ export function Detail({ arg: id, run, go, version }) {
   const staff = useOptions("petugas", version + "-" + refresh);
   const [text, set] = useState("");
   const [files, upload] = useState([]);
+  const [mode, changeMode] = useState("internal");
+  const vendor = useRef(null);
   const [selection, choose] = useState(null);
   const pendingStaff = selection?.day === day ? selection.id : null;
   const [assignmentError, showError] = useState("");
@@ -404,6 +412,16 @@ export function Detail({ arg: id, run, go, version }) {
     );
   const waiting = r.status === "menunggu",
     assign = ["diverifikasi", "diproses"].includes(r.status);
+  function plan() {
+    return { rencana: mode === "tunda" ? { jenis: mode } : readVendor(vendor.current) };
+  }
+  function savePlan() {
+    if (vendor.current && !vendor.current.reportValidity()) return;
+    run(() => request("admin/" + path, "PATCH", plan()), () => {
+      changeMode("internal");
+      showError("");
+    });
+  }
   function edit(fields) {
     run(
       () => request("admin/" + path, "PATCH", fields),
@@ -414,6 +432,7 @@ export function Detail({ arg: id, run, go, version }) {
     );
   }
   function send(action, status) {
+    if (status === "diverifikasi" && vendor.current && !vendor.current.reportValidity()) return;
     run(
       async () => {
         const pesan = text.trim();
@@ -426,20 +445,17 @@ export function Detail({ arg: id, run, go, version }) {
           if (!files.length) throw Error("Pilih foto hasil perbaikan.");
           for (const file of files) form.append("foto", file);
         }
+        const task = status !== "diverifikasi" ? null
+          : mode !== "internal" ? plan()
+          : pendingStaff && options.some((p) => p.id === pendingStaff)
+            ? { petugas_id: pendingStaff } : null;
         await request(path + "/status", "PATCH", form);
-        if (
-          status === "diverifikasi" &&
-          pendingStaff &&
-          options.some((p) => p.id === pendingStaff)
-        ) {
+        if (task) {
           try {
-            await request("admin/" + path, "PATCH", {
-              petugas_id: pendingStaff,
-            });
+            await request("admin/" + path, "PATCH", task);
+            changeMode("internal");
           } catch {
-            showError(
-              "Laporan sudah diverifikasi, tetapi penugasan gagal. Pilih petugas lagi.",
-            );
+            showError("Laporan sudah diverifikasi, tetapi penugasan gagal. Periksa data dan simpan lagi.");
           }
         }
       },
@@ -542,6 +558,12 @@ export function Detail({ arg: id, run, go, version }) {
         </div>
         <section className="k stack">
           <h2>Tindakan admin</h2>
+          <VendorInfo plan={r.rencana} />
+          {assign && r.penanganan && (
+            <button onClick={() => edit({ petugas_id: null })}>
+              {r.penanganan === "tunda" ? "Lanjutkan penugasan" : "Lepas teknisi eksternal"}
+            </button>
+          )}
           <Field
             label="Prioritas"
             options={priorities}
@@ -558,6 +580,20 @@ export function Detail({ arg: id, run, go, version }) {
               aria-label="Pilih petugas"
               className="staffPicker"
             >
+              {staff.petugas && !recommended.length && (
+                <p role="status">Belum ada petugas internal yang hadir dengan keahlian sesuai laporan ini.</p>
+              )}
+              <label>Jenis penanganan
+                <select value={mode} onChange={(e) => {
+                  changeMode(e.target.value);
+                  choose(null);
+                }}>
+                  <option value="internal">{r.penanganan ? "Pilih petugas pengganti" : "Petugas internal"}</option>
+                  <option value="eksternal">Teknisi eksternal</option>
+                  {r.status !== "diproses" && <option value="tunda">Tunda penugasan</option>}
+                </select>
+              </label>
+              {mode === "internal" ? <>
               <strong>Petugas (opsional)</strong>
               {options.map((p) => {
                 const selected =
@@ -616,10 +652,21 @@ export function Detail({ arg: id, run, go, version }) {
                   lain untuk mengganti atau klik lagi untuk membatalkan pilihan.
                 </p>
               )}
+              </> : <>
+                {mode === "eksternal"
+                  ? <VendorForm formRef={vendor} plan={r.rencana || {}} />
+                  : <p>Proses perbaikan menunggu penugasan dilanjutkan.</p>}
+                {waiting ? <p>Pilihan disimpan saat verifikasi.</p> : (
+                  <button type="button" onClick={savePlan}>
+                    {mode === "tunda" ? "Tunda penugasan" : "Simpan teknisi eksternal"}
+                  </button>
+                )}
+                {assign && (r.petugas_id || r.penanganan) && <small>Menyimpan pilihan ini menggantikan penugasan sebelumnya.</small>}
+              </>}
               {assignmentError && <p role="alert">{assignmentError}</p>}
             </div>
           ) : (
-            <p>Petugas · {r.petugas || "Belum ditugaskan"}</p>
+            <p>Petugas · {handling(r) || r.petugas || "Belum ditugaskan"}</p>
           )}
           {staff.error}
           <label>
@@ -665,7 +712,7 @@ export function Detail({ arg: id, run, go, version }) {
             </>
           )}
           {r.status === "diverifikasi" && (
-            <button className="primary" onClick={() => send(null, "diproses")}>
+            <button className="primary" disabled={r.penanganan === "tunda" || mode !== "internal"} onClick={() => send(null, "diproses")}>
               Mulai proses
             </button>
           )}
@@ -687,7 +734,7 @@ export function Detail({ arg: id, run, go, version }) {
               {photoError && <p role="alert">{photoError}</p>}
               {r.status === "diproses" ? (
                 <button
-                  className="primary"
+                  className="primary" disabled={mode !== "internal"}
                   onClick={() => send(null, "selesai")}
                 >
                   Selesaikan laporan

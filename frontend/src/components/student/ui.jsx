@@ -54,7 +54,11 @@ export function useResource(path, version = 0) {
 export function Loading({ error }) {
   return <p role="status">{error || "Memuat…"}</p>;
 }
-export function Status({ value }) {
+export function Status({ value, handling }) {
+  if (value === "diverifikasi" && ["eksternal", "tunda"].includes(handling))
+    return <span className="pill diverifikasi">
+      {handling === "tunda" ? "Penugasan ditunda" : "Menunggu teknisi eksternal"}
+    </span>;
   return <span className={"pill " + value}>{cap(value)}</span>;
 }
 export function Progress({ status }) {
